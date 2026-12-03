@@ -15,6 +15,7 @@ dependencies = [
     "alembic (>=1.14.1,<2.0.0)",
     "attrs (>=25.0.0,<27.0.0)",
     "fastapi (>=0.115.6,<1.0.0)",
+    "jwcrypto (>=1.5.0,<2.0.0)",
     "psycopg[binary] (>=3.3.9,<4.0.0)",
     "passlib[bcrypt] (>=1.7.4,<2.0.0)",
     "pydantic[email] (>=2.11.3,<3.0.0)",
@@ -41,7 +42,13 @@ check = [
 ]
 
 [project.entry-points."pytest11"]
+taramid = "taramid.testing.fixtures"
+taramid-db = "taramid.testing.db"
 taramid-services = "taramid.testing.services"
+
+[project.entry-points."pytest_unique"]
+db-model = "taramid.testing.unique:unique_db_model"
+db-value = "taramid.testing.unique:unique_db_value"
 
 [build-system]
 requires = ["hatchling", "hatch-vcs"]

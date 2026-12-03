@@ -14,7 +14,6 @@ from sqlalchemy import (
 from sqlalchemy.orm import (
     Mapped,
     declarative_base,
-    declarative_mixin,
     mapped_column,
 )
 from sqlalchemy.sql import func
@@ -33,7 +32,6 @@ class ReprMixin:
 SQLModel = declarative_base(cls=ReprMixin)
 
 
-@declarative_mixin
 class TimestampMixin:
 
     created: Mapped[dt] = mapped_column(

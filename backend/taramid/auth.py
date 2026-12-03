@@ -4,6 +4,7 @@ from typing import Annotated
 
 from fastapi import Depends, HTTPException, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from jwcrypto import jwk
 from keycloak import KeycloakOpenID
 
 from taramid.deps import KeycloakOpenIDDep
@@ -18,18 +19,15 @@ class InvalidTokenError(AuthError):
 
 
 _security = HTTPBearer()
-_public_key_cache: dict[str, str] = {}
+_public_key_cache: dict[str, jwk.JWK] = {}
 
 
-def get_public_key(openid: KeycloakOpenID) -> str:
-    """Return the Keycloak realm public key in PEM format, cached per realm."""
+def get_public_key(openid: KeycloakOpenID) -> jwk.JWK:
+    """Return the Keycloak realm public key, cached per realm."""
     realm = openid.realm_name
     if realm not in _public_key_cache:
-        _public_key_cache[realm] = (
-            "-----BEGIN PUBLIC KEY-----\n"
-            f"{openid.public_key()}\n"
-            "-----END PUBLIC KEY-----"
-        )
+        pem = f"-----BEGIN PUBLIC KEY-----\n{openid.public_key()}\n-----END PUBLIC KEY-----"
+        _public_key_cache[realm] = jwk.JWK.from_pem(pem.encode())
     return _public_key_cache[realm]
 
 
@@ -39,7 +37,7 @@ def decode_token(token: str, openid: KeycloakOpenID) -> dict:
         return openid.decode_token(
             token,
             key=get_public_key(openid),
-            options={"verify_signature": True, "verify_aud": True, "verify_exp": True},
+            check_claims={"aud": openid.client_id, "exp": None},
         )
     except Exception as e:
         raise InvalidTokenError("Invalid authentication credentials") from e
