@@ -4,6 +4,7 @@ import os
 from functools import partial
 
 import pytest
+from httpx import Client
 from pytest_xdocker.compose import ComposeServer
 
 
@@ -24,7 +25,7 @@ def env_vars():
         "DATABASE_URL": "postgresql+psycopg://test:test@taramid-database:5432/test",
         "KEYCLOAK_ADMIN": "admin",
         "KEYCLOAK_ADMIN_PASSWORD": "test",
-        "KEYCLOAK_URL": "http://taramid-keycloak:8080",
+        "KEYCLOAK_URL": "http://taramid-keycloak:8080/auth",
         "KEYCLOAK_REALM": "tara",
         "KEYCLOAK_CLIENT_ID": "taramid",
         "KEYCLOAK_CLIENT_SECRET": "test",
@@ -66,3 +67,19 @@ def database_service(compose_server):
     server = compose_server("database system is ready to accept connections")
     with server.run("database") as service:
         yield service
+
+
+@pytest.fixture(scope="session")
+def nginx_service(compose_server):
+    """Nginx service fixture."""
+    server = compose_server("start worker process")
+    with server.run("nginx") as service:
+        yield service
+
+
+@pytest.fixture
+def nginx_client(nginx_service):
+    """Client to the nginx service fixture, over the self-signed dev cert."""
+    url = f"https://{nginx_service.ip}"
+    with Client(base_url=url, timeout=5.0, verify=False) as client:  # noqa: S501
+        yield client
