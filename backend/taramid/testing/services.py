@@ -1,0 +1,68 @@
+"""Service fixtures."""
+
+import os
+from functools import partial
+
+import pytest
+from pytest_xdocker.compose import ComposeServer
+
+
+@pytest.fixture(scope="session")
+def env_vars():
+    """Environment variables for the services.
+
+    Static because they are persisted in volumes, e.g. keycloak-database-data.
+    """
+    return {
+        "SERVER_HOSTNAME": "test.local",
+        "KEYCLOAK_DB_NAME": "keycloak",
+        "KEYCLOAK_DB_USER": "keycloak",
+        "KEYCLOAK_DB_PASSWORD": "test",
+        "POSTGRES_DB": "test",
+        "POSTGRES_USER": "test",
+        "POSTGRES_PASSWORD": "test",
+        "DATABASE_URL": "postgresql+psycopg://test:test@taramid-database:5432/test",
+        "KEYCLOAK_ADMIN": "admin",
+        "KEYCLOAK_ADMIN_PASSWORD": "test",
+        "KEYCLOAK_URL": "http://taramid-keycloak:8080",
+        "KEYCLOAK_REALM": "tara",
+        "KEYCLOAK_CLIENT_ID": "taramid",
+        "KEYCLOAK_CLIENT_SECRET": "test",
+    }
+
+
+@pytest.fixture(scope="session")
+def env_file(env_vars, request):
+    """Environment file containing `env_vars`.
+
+    Cached for troubleshooting purposes.
+    """
+    env_file = request.config.cache.makedir("taramid") / "env"
+    with env_file.open("w") as f:
+        for k, v in env_vars.items():
+            f.write(f"{k}={v}\n")
+
+    return env_file
+
+
+@pytest.fixture(scope="session")
+def compose_server(env_file, process, request):
+    """Compose server built from source, or for the prebuilt images tagged IMAGE_TAG."""
+    root = request.config.rootpath.parent
+    names = ["compose.yml", "compose.test.yml"]
+    if not os.environ.get("IMAGE_TAG"):
+        names.append("compose.dev.yml")
+    return partial(
+        ComposeServer,
+        env_file=env_file,
+        compose_files=[root / name for name in names],
+        process=process,
+    )
+
+
+@pytest.fixture(scope="session")
+def database_service(compose_server):
+    """Database service fixture."""
+    server = compose_server("database system is ready to accept connections")
+    with server.run("database") as service:
+        yield service

@@ -1,0 +1,144 @@
+name: taramid
+
+include:
+  - path: ./taracert/compose.yml
+
+services:
+  api:
+    image: ghcr.io/taradix/taramid-backend:${IMAGE_TAG:-dev}
+    depends_on:
+      database:
+        condition: service_healthy
+      keycloak:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: ${DATABASE_URL}
+      KEYCLOAK_URL: ${KEYCLOAK_URL}
+      KEYCLOAK_REALM: ${KEYCLOAK_REALM}
+      KEYCLOAK_CLIENT_ID: ${KEYCLOAK_CLIENT_ID}
+      KEYCLOAK_CLIENT_SECRET: ${KEYCLOAK_CLIENT_SECRET}
+    networks:
+      default:
+        aliases:
+          - taramid-api
+    command: >
+      sh -c "alembic upgrade head && exec uvicorn --host=0.0.0.0 --port=80 taramid.api:app --log-config=/app/log-config.yaml"
+    restart: always
+    healthcheck:
+      test: [ "CMD", "python", "-c", "import socket; import sys; s=socket.socket(); s.settimeout(1); sys.exit(s.connect_ex(('localhost',80))>0)" ]
+      start_period: 10s
+      interval: 10s
+      timeout: 5s
+      retries: 3
+
+  database:
+    image: postgres:19-alpine
+    volumes:
+      - keycloak-database-data:/var/lib/postgresql
+      - ./postgres-init:/docker-entrypoint-initdb.d
+    environment:
+      POSTGRES_DB: ${KEYCLOAK_DB_NAME}
+      POSTGRES_USER: ${KEYCLOAK_DB_USER}
+      POSTGRES_PASSWORD: ${KEYCLOAK_DB_PASSWORD}
+      TARAMID_DB: ${POSTGRES_DB}
+      TARAMID_USER: ${POSTGRES_USER}
+      TARAMID_PASSWORD: ${POSTGRES_PASSWORD}
+    networks:
+      default:
+        aliases:
+          - taramid-database
+    restart: always
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready --dbname ${KEYCLOAK_DB_NAME} --username ${KEYCLOAK_DB_USER}" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  frontend:
+    image: ghcr.io/taradix/taramid-frontend:${IMAGE_TAG:-dev}
+    depends_on:
+      api:
+        condition: service_healthy
+    environment:
+      VITE_KEYCLOAK_URL: ${KEYCLOAK_URL}
+      VITE_KEYCLOAK_REALM: ${KEYCLOAK_REALM}
+      VITE_KEYCLOAK_CLIENT_ID: ${KEYCLOAK_CLIENT_ID}
+      VITE_API_URL: ${VITE_API_URL:-}
+    networks:
+      default:
+        aliases:
+          - taramid-frontend
+    restart: always
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:22.0.5
+    depends_on:
+      database:
+        condition: service_healthy
+    volumes:
+      - ./keycloak/data:/opt/keycloak/data
+      - ./keycloak/themes:/opt/keycloak/themes
+      - ./keycloak/import:/opt/keycloak/data/import
+    environment:
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://taramid-database:5432/${KEYCLOAK_DB_NAME}
+      KC_DB_USERNAME: ${KEYCLOAK_DB_USER}
+      KC_DB_PASSWORD: ${KEYCLOAK_DB_PASSWORD}
+      KEYCLOAK_ADMIN: ${KEYCLOAK_ADMIN}
+      KEYCLOAK_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD}
+      KC_HOSTNAME_STRICT: "false"
+      KC_HOSTNAME_STRICT_HTTPS: "false"
+      KC_HEALTH_ENABLED: "true"
+      KC_METRICS_ENABLED: "true"
+    networks:
+      default:
+        aliases:
+          - taramid-keycloak
+    command:
+      - start-dev
+      - --import-realm
+      - --http-enabled=true
+      - --http-port=8080
+      - --hostname-strict=false
+      - --hostname-strict-https=false
+    restart: always
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://localhost:8080/health/ready" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  nginx:
+    image: nginx:1.31.10-alpine
+    depends_on:
+      api:
+        condition: service_healthy
+      certbot:
+        condition: service_healthy
+      frontend:
+        condition: service_started
+    volumes:
+      - certbot-www:/web:ro
+      - certbot-certs:/etc/letsencrypt:ro
+      - ./nginx/conf.d/:/etc/nginx/conf.d/:ro
+    networks:
+      default:
+        ipv4_address: ${IPV4_NETWORK:-172.22.1}.240
+        aliases:
+          - taramid-nginx
+    restart: always
+
+networks:
+  default:
+    driver: bridge
+    driver_opts:
+      com.docker.network.bridge.name: br-taramid
+    ipam:
+      driver: default
+      config:
+        - subnet: ${IPV4_NETWORK:-172.22.1}.0/24
+
+volumes:
+  keycloak-database-data:

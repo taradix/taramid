@@ -1,0 +1,20 @@
+import { describe, expect, it, vi } from 'vitest';
+import { render, screen } from '@testing-library/react';
+import { initKeycloak, isAuthenticated } from './lib/keycloak';
+import App from './App';
+
+vi.mock('./lib/keycloak', () => ({
+  initKeycloak: vi.fn(),
+  isAuthenticated: vi.fn(),
+  login: vi.fn(),
+  hasRole: vi.fn(),
+}));
+
+describe('App', () => {
+  it('asks anonymous users to log in', async () => {
+    vi.mocked(initKeycloak).mockResolvedValue(false);
+    vi.mocked(isAuthenticated).mockReturnValue(false);
+    render(<App />);
+    expect(await screen.findByRole('button', { name: 'Login' })).toBeInTheDocument();
+  });
+});

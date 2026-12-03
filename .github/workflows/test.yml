@@ -1,0 +1,98 @@
+name: test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out
+        uses: actions/checkout@v7
+        with:
+          submodules: true
+
+      - name: Set up Node environment
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+
+      - name: Set up Python environment
+        uses: taradix/.github/actions/setup-uv-env@d65ea053b827247c3088e166f2c7e76591da1d68 # v2
+        with:
+          extras: check
+          working-directory: backend
+
+      - name: Run check target
+        run: make -j4 --output-sync=target check
+
+  images:
+    permissions:
+      contents: read
+      packages: write
+    uses: taradix/.github/.github/workflows/build-images.yml@d65ea053b827247c3088e166f2c7e76591da1d68 # v2
+
+  # Tests the images build-images pushed for the commit (IMAGE_TAG),
+  # without compose.dev.yml.
+  backend-test:
+    runs-on: ubuntu-latest
+    needs: images
+    env:
+      IMAGE_TAG: ${{ github.sha }}
+    steps:
+      - name: Check out
+        uses: actions/checkout@v7
+        with:
+          submodules: true
+
+      - name: Set up Python environment
+        uses: taradix/.github/actions/setup-uv-env@d65ea053b827247c3088e166f2c7e76591da1d68 # v2
+        with:
+          extras: test
+          working-directory: backend
+
+      - name: Run backend test target
+        working-directory: backend
+        run: make test
+
+      - name: Run coverage target
+        working-directory: backend
+        run: make coverage
+
+      - name: Upload HTML report on failure
+        uses: actions/upload-artifact@v7
+        with:
+          name: backend-report
+          path: backend/htmlcov
+        if: ${{ failure() }}
+
+  frontend-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out
+        uses: actions/checkout@v7
+
+      - name: Set up Node environment
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+
+      - name: Run coverage target
+        working-directory: frontend
+        run: make coverage
+
+      - name: Upload HTML report on failure
+        uses: actions/upload-artifact@v7
+        with:
+          name: frontend-report
+          path: frontend/coverage
+        if: ${{ failure() }}
+
+  server-deploy:
+    if: github.event_name == 'push'
+    needs: [check, backend-test, frontend-test]
+    uses: ./.github/workflows/server-deploy.yml
+    secrets: inherit

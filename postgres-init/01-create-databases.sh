@@ -1,0 +1,6 @@
+#!/bin/bash
+set -e
+
+psql -v ON_ERROR_STOP=1 --username "$POSTGRES_USER" --dbname "$POSTGRES_DB" \
+    -c "CREATE USER \"$TARAMID_USER\" WITH PASSWORD '$TARAMID_PASSWORD';" \
+    -c "CREATE DATABASE \"$TARAMID_DB\" OWNER \"$TARAMID_USER\";"

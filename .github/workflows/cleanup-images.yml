@@ -1,0 +1,20 @@
+name: cleanup-images
+
+# Weekly, it deletes old images from ghcr (see taradix/.github). Pull
+# requests that change this file only get a dry run.
+on:
+  schedule:
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - .github/workflows/cleanup-images.yml
+
+jobs:
+  cleanup:
+    permissions:
+      contents: read
+      packages: write
+    uses: taradix/.github/.github/workflows/cleanup-images.yml@d65ea053b827247c3088e166f2c7e76591da1d68 # v2
+    with:
+      dry-run: ${{ github.event_name == 'pull_request' }}

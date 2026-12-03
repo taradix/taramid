@@ -1,0 +1,11 @@
+# Test overrides of compose.yml, for the images under test (IMAGE_TAG): a
+# separate project, with a self-signed certificate.
+name: taramid-test
+
+include:
+  - path: ./taracert/compose.dev.yml
+
+# Isolate dev and tests from a real taramid deployment.
+networks:
+  default:
+    driver_opts: !reset {}

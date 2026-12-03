@@ -1,0 +1,131 @@
+[project]
+name = "taramid"
+version = "0.0.0"
+description = "Taram authentication and authorization"
+authors = [
+    {name = "Marc Tardif", email = "marc@taram.ca"},
+]
+readme = "README.rst"
+repository = "https://github.com/taradix/taramid"
+packages = [
+    {include = "taramid"},
+]
+requires-python = ">=3.12,<4.0"
+dependencies = [
+    "alembic (>=1.14.1,<2.0.0)",
+    "attrs (>=25.0.0,<27.0.0)",
+    "fastapi (>=0.115.6,<1.0.0)",
+    "psycopg[binary] (>=3.3.9,<4.0.0)",
+    "passlib[bcrypt] (>=1.7.4,<2.0.0)",
+    "pydantic[email] (>=2.11.3,<3.0.0)",
+    "python-jose[cryptography] (>=3.4.0,<4.0.0)",
+    "python-keycloak (>=5.5.0,<6.0.0)",
+    "python-multipart (>=0.0.20,<0.0.21)",
+    "requests (>=2.32.3,<3.0.0)",
+    "sqlalchemy (>=2.0.37,<3.0.0)",
+    "uvicorn (>=0.34.0,<1.0.0)",
+]
+
+[project.optional-dependencies]
+
+test = [
+  "coverage>=7.2.3,<8.0.0",
+  "pyhamcrest>=2.1.0,<3.0.0",
+  "pytest>=9.0.0,<10.0.0",
+  "pytest-unique>=0.1.8,<1.0.0",
+  "pytest-xdocker>=0.4.2,<1.0.0",
+]
+
+check = [
+  "ruff>=0.15.0,<1.0.0",
+]
+
+[project.entry-points."pytest11"]
+taramid-services = "taramid.testing.services"
+
+[build-system]
+requires = ["hatchling", "hatch-vcs"]
+build-backend = "hatchling.build"
+
+[tool.ruff]
+target-version = "py312"
+line-length = 120
+fix = true
+lint.select = [
+    # flake8-2020
+    "YTT",
+    # flake8-bandit
+    "S",
+    # flake8-bugbear
+    "B",
+    # flake8-builtins
+    "A",
+    # flake8-comprehensions
+    "C4",
+    # flake8-debugger
+    "T10",
+    # flake8-simplify
+    "SIM",
+    # isort
+    "I",
+    # mccabe
+    "C90",
+    # pycodestyle
+    "E", "W",
+    # pyflakes
+    "F",
+    # pygrep-hooks
+    "PGH",
+    # pyupgrade
+    "UP",
+    # ruff
+    "RUF",
+    # tryceratops
+    "TRY",
+]
+lint.ignore = [
+    # LineTooLong
+    "E501",
+    # DoNotAssignLambda
+    "E731",
+    # FastAPI uses Depends() in argument defaults by design
+    "B008",
+    # Create your own exception
+    "TRY002",
+    # Avoid specifying long messages outside the exception class
+    "TRY003",
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S101", "S106"]
+
+# Pytest options:
+#   https://docs.pytest.org/en/6.2.x/reference.html#ini-options-ref
+[tool.pytest.ini_options]
+addopts = [
+    "--doctest-modules",
+    "--doctest-glob=*.rst",
+]
+testpaths = [
+    "taramid",
+    "tests",
+]
+
+# Coverage options:
+#   https://coverage.readthedocs.io/en/latest/config.html
+[tool.coverage.paths]
+source = [
+    "taramid",
+    "*/*/site-packages",
+]
+
+[tool.coverage.report]
+fail_under = 70
+show_missing = true
+
+[tool.coverage.run]
+branch = true
+parallel = true
+source = [
+    "taramid",
+]
