@@ -21,31 +21,15 @@
       "protocol": "openid-connect",
       "publicClient": false,
       "redirectUris": [
-        "http://localhost:8000/*"
+        "https://${SERVER_HOSTNAME}/*"
       ],
       "webOrigins": [
-        "http://localhost:8000"
+        "https://${SERVER_HOSTNAME}"
       ],
       "directAccessGrantsEnabled": true,
       "serviceAccountsEnabled": true,
       "authorizationServicesEnabled": true,
-      "secret": "your-client-secret"
-    }
-  ],
-  "users": [
-    {
-      "username": "admin",
-      "enabled": true,
-      "credentials": [
-        {
-          "type": "password",
-          "value": "admin",
-          "temporary": false
-        }
-      ],
-      "realmRoles": [
-        "admin"
-      ]
+      "secret": "${KEYCLOAK_CLIENT_SECRET}"
     }
   ]
-} 
+}
