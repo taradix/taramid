@@ -1,0 +1,65 @@
+{
+  "realm": "taram",
+  "enabled": true,
+  "registrationAllowed": false,
+  "registrationEmailAsUsername": true,
+  "loginWithEmailAllowed": true,
+  "duplicateEmailsAllowed": false,
+  "resetPasswordAllowed": true,
+  "verifyEmail": true,
+  "bruteForceProtected": true,
+  "failureFactor": 10,
+  "passwordPolicy": "length(12) and notUsername and notEmail",
+  "smtpServer": {
+    "host": "$(env:SMTP_HOST)",
+    "port": "$(env:SMTP_PORT)",
+    "from": "$(env:SMTP_FROM)",
+    "fromDisplayName": "Taram",
+    "starttls": "true",
+    "auth": "true",
+    "user": "$(env:SMTP_USERNAME)",
+    "password": "$(env:SMTP_PASSWORD)"
+  },
+  "roles": {
+    "realm": [
+      {
+        "name": "user",
+        "description": "Regular user role"
+      },
+      {
+        "name": "admin",
+        "description": "Administrator role"
+      }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "taramid",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "redirectUris": [
+        "https://$(env:SERVER_HOSTNAME)/*"
+      ],
+      "webOrigins": [
+        "https://$(env:SERVER_HOSTNAME)"
+      ],
+      "directAccessGrantsEnabled": true,
+      "serviceAccountsEnabled": true,
+      "authorizationServicesEnabled": true,
+      "secret": "$(env:KEYCLOAK_CLIENT_SECRET)",
+      "protocolMappers": [
+        {
+          "name": "taramid-audience",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.client.audience": "taramid",
+            "access.token.claim": "true",
+            "id.token.claim": "false"
+          }
+        }
+      ]
+    }
+  ]
+}
