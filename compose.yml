@@ -160,8 +160,6 @@ services:
 networks:
   default:
     driver: bridge
-    # A fixed subnet, so the bridge gateway is never a LAN address, which
-    # nginx trusts with the Keycloak admin.
     ipam:
       driver: default
       config:
