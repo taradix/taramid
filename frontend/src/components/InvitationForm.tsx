@@ -14,14 +14,14 @@ export function InvitationForm() {
   const form = useForm<InvitationRequest>({
     initialValues: {
       email: '',
-      firstName: '',
-      lastName: '',
+      first_name: '',
+      last_name: '',
       roles: [],
     },
     validate: {
       email: (value) => (/^\S+@\S+$/.test(value) ? null : 'Invalid email'),
-      firstName: (value) => (value.length < 2 ? 'First name must have at least 2 characters' : null),
-      lastName: (value) => (value.length < 2 ? 'Last name must have at least 2 characters' : null),
+      first_name: (value) => (value.length < 2 ? 'First name must have at least 2 characters' : null),
+      last_name: (value) => (value.length < 2 ? 'Last name must have at least 2 characters' : null),
       roles: (value) => (value.length === 0 ? 'Select at least one role' : null),
     },
   });
@@ -65,13 +65,13 @@ export function InvitationForm() {
             required
             label="First Name"
             placeholder="John"
-            {...form.getInputProps('firstName')}
+            {...form.getInputProps('first_name')}
           />
           <TextInput
             required
             label="Last Name"
             placeholder="Doe"
-            {...form.getInputProps('lastName')}
+            {...form.getInputProps('last_name')}
           />
           <MultiSelect
             required

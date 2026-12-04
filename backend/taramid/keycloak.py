@@ -17,9 +17,9 @@ def get_server_url(env=os.environ) -> str:
 def get_keycloak_admin() -> KeycloakAdmin:
     return KeycloakAdmin(
         server_url=get_server_url(),
-        username=os.getenv("KEYCLOAK_ADMIN"),
-        password=os.getenv("KEYCLOAK_ADMIN_PASSWORD"),
         realm_name=os.getenv("KEYCLOAK_REALM"),
+        client_id=os.getenv("KEYCLOAK_CLIENT_ID"),
+        client_secret_key=os.getenv("KEYCLOAK_CLIENT_SECRET"),
         verify=True,
     )
 

@@ -56,6 +56,7 @@ class InvitationDetails(BaseModel):
     status: str
     expires_at: datetime
     accepted_at: datetime | None
+    created: datetime
     created_by: uuid.UUID
 
 
@@ -138,11 +139,10 @@ class InvitationManager:
             }],
         })
 
-        for role_name in invitation.roles:
-            self.keycloak_admin.assign_realm_roles(
-                user_id=user_id,
-                roles=[{"name": role_name}],
-            )
+        self.keycloak_admin.assign_realm_roles(
+            user_id=user_id,
+            roles=[self.keycloak_admin.get_realm_role(name) for name in invitation.roles],
+        )
 
         invitation.status = "accepted"
         invitation.accepted_at = datetime.now(UTC)

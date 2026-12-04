@@ -16,7 +16,10 @@ class FakeKeycloakAdmin:
     users: dict[str, dict] = field(factory=dict)
 
     def get_realm_roles(self):
-        return [{"name": name} for name in self.realm_roles]
+        return [self.get_realm_role(name) for name in self.realm_roles]
+
+    def get_realm_role(self, role_name):
+        return {"id": f"id-{role_name}", "name": role_name}
 
     def create_user(self, payload):
         user_id = str(uuid.uuid4())
@@ -24,7 +27,8 @@ class FakeKeycloakAdmin:
         return user_id
 
     def assign_realm_roles(self, user_id, roles):
-        self.users[user_id]["realmRoles"].extend(role["name"] for role in roles)
+        """Keycloak finds roles by id, so roles without one fail like there."""
+        self.users[user_id]["realmRoles"].extend(role["id"].removeprefix("id-") for role in roles)
 
 
 class FakeKeycloakOpenID(KeycloakOpenID):

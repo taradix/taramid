@@ -29,7 +29,7 @@ describe('InvitationForm', () => {
 
   it('sends the invitation with the selected roles', async () => {
     vi.mocked(invitationApi.createInvitation).mockResolvedValue({
-      id: '1', email: 'ada@example.com', status: 'pending', expiresAt: '', createdAt: '',
+      id: '1', email: 'ada@example.com', status: 'pending', expires_at: '', created: '',
     });
     renderWithProviders(<InvitationForm />);
     await userEvent.type(screen.getByRole('textbox', { name: /Email/ }), 'ada@example.com');
@@ -40,7 +40,7 @@ describe('InvitationForm', () => {
 
     await vi.waitFor(() => expect(invitationApi.createInvitation).toHaveBeenCalled());
     expect(vi.mocked(invitationApi.createInvitation).mock.calls[0][0]).toEqual({
-      email: 'ada@example.com', firstName: 'Ada', lastName: 'Lovelace', roles: ['user'],
+      email: 'ada@example.com', first_name: 'Ada', last_name: 'Lovelace', roles: ['user'],
     });
   });
 });

@@ -48,6 +48,48 @@
       "serviceAccountsEnabled": true,
       "authorizationServicesEnabled": true,
       "secret": "$(env:KEYCLOAK_CLIENT_SECRET)",
+      "defaultClientScopes": [
+        "service_account",
+        "web-origins",
+        "acr",
+        "profile",
+        "roles",
+        "basic",
+        "email",
+        "kc-admin-api"
+      ],
+      "protocolMappers": [
+        {
+          "name": "taramid-audience",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.client.audience": "taramid",
+            "access.token.claim": "true",
+            "id.token.claim": "false"
+          }
+        }
+      ]
+    },
+    {
+      "clientId": "taramid-frontend",
+      "name": "Taramid",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "rootUrl": "https://$(env:SERVER_HOSTNAME)",
+      "redirectUris": [
+        "https://$(env:SERVER_HOSTNAME)/*"
+      ],
+      "webOrigins": [
+        "+"
+      ],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "https://$(env:SERVER_HOSTNAME)/*"
+      },
       "protocolMappers": [
         {
           "name": "taramid-audience",
@@ -103,6 +145,19 @@
     },
     {
       "name": "grafana-admin"
+    }
+  ],
+  "users": [
+    {
+      "username": "service-account-taramid",
+      "enabled": true,
+      "serviceAccountClientId": "taramid",
+      "clientRoles": {
+        "realm-management": [
+          "manage-users",
+          "view-realm"
+        ]
+      }
     }
   ]
 }

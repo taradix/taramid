@@ -80,11 +80,6 @@ services:
     depends_on:
       api:
         condition: service_healthy
-    environment:
-      VITE_KEYCLOAK_URL: ${KEYCLOAK_URL}
-      VITE_KEYCLOAK_REALM: ${KEYCLOAK_REALM}
-      VITE_KEYCLOAK_CLIENT_ID: ${KEYCLOAK_CLIENT_ID}
-      VITE_API_URL: ${VITE_API_URL:-}
     networks:
       default:
         aliases:
