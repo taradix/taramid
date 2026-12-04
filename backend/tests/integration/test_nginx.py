@@ -5,9 +5,9 @@ from hamcrest import assert_that, has_entries
 
 def test_nginx_proxies_keycloak(env_vars, nginx_client):
     """The nginx service should proxy Keycloak under /auth, which advertises its public issuer."""
-    response = nginx_client.get("/auth/realms/tara/.well-known/openid-configuration")
+    response = nginx_client.get("/auth/realms/taram/.well-known/openid-configuration")
     assert_that(response.json(), has_entries(
-        issuer=f"https://{env_vars['SERVER_HOSTNAME']}/auth/realms/tara",
+        issuer=f"https://{env_vars['SERVER_HOSTNAME']}/auth/realms/taram",
     ))
 
 

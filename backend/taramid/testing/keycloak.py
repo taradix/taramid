@@ -30,7 +30,7 @@ class FakeKeycloakAdmin:
 class FakeKeycloakOpenID(KeycloakOpenID):
     """KeycloakOpenID with a local signing key instead of a Keycloak server."""
 
-    def __init__(self, realm_name="tara", client_id="taramid"):
+    def __init__(self, realm_name="taram", client_id="taramid"):
         super().__init__(server_url="http://keycloak.test", realm_name=realm_name, client_id=client_id)
         self.key = jwk.JWK.generate(kty="RSA", size=2048)
 
