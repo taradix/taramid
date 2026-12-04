@@ -19,4 +19,6 @@ export const logout = () => keycloak.logout();
 export const getToken = () => keycloak.token;
 export const isAuthenticated = () => keycloak.authenticated;
 export const updateToken = (minValidity = 5) => keycloak.updateToken(minValidity);
-export const hasRole = (role: string) => keycloak.hasRealmRole(role); 
+export const hasRole = (role: string) => keycloak.hasRealmRole(role); export const getUserName = () => keycloak.tokenParsed?.name ?? keycloak.tokenParsed?.email;
+export const resetPasswordUrl = () =>
+  `${window.location.origin}/auth/realms/taram/login-actions/reset-credentials?client_id=taramid-frontend`;

@@ -22,8 +22,10 @@ export interface InvitationRequest {
 export interface InvitationResponse {
   id: string;
   email: string;
+  roles: string[];
   status: 'pending' | 'accepted' | 'expired';
   expires_at: string;
+  accepted_at: string | null;
   created: string;
 }
 

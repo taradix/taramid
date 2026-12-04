@@ -1,0 +1,57 @@
+{
+  "header": {
+    "subtitle": "Account"
+  },
+  "language": {
+    "toggle": "Toggle language"
+  },
+  "user": {
+    "logout": "Log out"
+  },
+  "login": {
+    "title": "Taram account",
+    "description": "One login for chat, mail, wiki, weather and status.",
+    "signIn": "Sign in with Taram",
+    "forgot": "Forgot password?"
+  },
+  "denied": {
+    "title": "Access denied",
+    "description": "You need the administrator role to manage invitations."
+  },
+  "form": {
+    "title": "Invite someone",
+    "email": "Email",
+    "firstName": "First name",
+    "lastName": "Last name",
+    "access": "Access",
+    "send": "Send invitation",
+    "sent": "Invitation sent",
+    "failed": "Could not send the invitation",
+    "invalidEmail": "Invalid email",
+    "nameTooShort": "At least 2 characters",
+    "accessRequired": "Choose at least one access"
+  },
+  "roles": {
+    "user": "User",
+    "admin": "Administrator"
+  },
+  "list": {
+    "title": "Invitations",
+    "empty": "No invitations yet.",
+    "resend": "Resend",
+    "revoke": "Revoke",
+    "resent": "Invitation resent",
+    "revoked": "Invitation revoked",
+    "expires": "Expires {{when}}",
+    "accepted": "Accepted {{when}}",
+    "status": {
+      "pending": "Pending",
+      "accepted": "Accepted",
+      "expired": "Expired"
+    }
+  },
+  "footer": {
+    "copyright": "© {{year}} taram.ca",
+    "code": "Source code"
+  }
+}

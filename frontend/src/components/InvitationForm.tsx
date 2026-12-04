@@ -1,15 +1,14 @@
 import { useForm } from '@mantine/form';
-import { TextInput, Button, MultiSelect, Stack, Paper, Title } from '@mantine/core';
+import { Button, Checkbox, Group, Paper, Stack, TextInput, Title } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
-import { invitationApi, type InvitationRequest } from '../lib/api';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useTranslation } from 'react-i18next';
+import { invitationApi, type InvitationRequest } from '../lib/api';
 
-const roles = [
-  { value: 'user', label: 'User' },
-  { value: 'admin', label: 'Administrator' },
-];
+const roles = ['user', 'admin'];
 
 export function InvitationForm() {
+  const { t } = useTranslation();
   const queryClient = useQueryClient();
   const form = useForm<InvitationRequest>({
     initialValues: {
@@ -19,77 +18,52 @@ export function InvitationForm() {
       roles: [],
     },
     validate: {
-      email: (value) => (/^\S+@\S+$/.test(value) ? null : 'Invalid email'),
-      first_name: (value) => (value.length < 2 ? 'First name must have at least 2 characters' : null),
-      last_name: (value) => (value.length < 2 ? 'Last name must have at least 2 characters' : null),
-      roles: (value) => (value.length === 0 ? 'Select at least one role' : null),
+      email: (value) => (/^\S+@\S+$/.test(value) ? null : t('form.invalidEmail')),
+      first_name: (value) => (value.length < 2 ? t('form.nameTooShort') : null),
+      last_name: (value) => (value.length < 2 ? t('form.nameTooShort') : null),
+      roles: (value) => (value.length === 0 ? t('form.accessRequired') : null),
     },
   });
 
   const createInvitation = useMutation({
     mutationFn: invitationApi.createInvitation,
     onSuccess: () => {
-      notifications.show({
-        title: 'Success',
-        message: 'Invitation sent successfully',
-        color: 'green',
-      });
+      notifications.show({ message: t('form.sent'), color: 'forest' });
       form.reset();
       queryClient.invalidateQueries({ queryKey: ['invitations'] });
     },
     onError: () => {
-      notifications.show({
-        title: 'Error',
-        message: 'Failed to send invitation',
-        color: 'red',
-      });
+      notifications.show({ message: t('form.failed'), color: 'red' });
     },
   });
 
-  const handleSubmit = (values: InvitationRequest) => {
-    createInvitation.mutate(values);
-  };
-
   return (
-    <Paper shadow="sm" p="xl" withBorder>
-      <Title order={2} mb="md">Invite New User</Title>
-      <form onSubmit={form.onSubmit(handleSubmit)}>
+    <Paper radius={24} p="xl" withBorder shadow="sm">
+      <Title order={2} size="h4" mb="md">{t('form.title')}</Title>
+      <form onSubmit={form.onSubmit((values) => createInvitation.mutate(values))}>
         <Stack>
           <TextInput
             required
-            label="Email"
-            placeholder="user@example.com"
+            label={t('form.email')}
+            placeholder="ada@taram.ca"
             {...form.getInputProps('email')}
           />
-          <TextInput
-            required
-            label="First Name"
-            placeholder="John"
-            {...form.getInputProps('first_name')}
-          />
-          <TextInput
-            required
-            label="Last Name"
-            placeholder="Doe"
-            {...form.getInputProps('last_name')}
-          />
-          <MultiSelect
-            required
-            label="Roles"
-            placeholder="Select roles"
-            data={roles}
-            {...form.getInputProps('roles')}
-          />
-          <Button
-            type="submit"
-            loading={createInvitation.isPending}
-            fullWidth
-            mt="md"
-          >
-            Send Invitation
+          <Group grow align="flex-start">
+            <TextInput required label={t('form.firstName')} {...form.getInputProps('first_name')} />
+            <TextInput required label={t('form.lastName')} {...form.getInputProps('last_name')} />
+          </Group>
+          <Checkbox.Group label={t('form.access')} withAsterisk {...form.getInputProps('roles')}>
+            <Stack gap="xs" mt="xs">
+              {roles.map((role) => (
+                <Checkbox key={role} value={role} label={t(`roles.${role}`)} />
+              ))}
+            </Stack>
+          </Checkbox.Group>
+          <Button type="submit" loading={createInvitation.isPending} fullWidth mt="sm">
+            {t('form.send')}
           </Button>
         </Stack>
       </form>
     </Paper>
   );
-} 
+}

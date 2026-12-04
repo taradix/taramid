@@ -1,30 +1,29 @@
-import { Container, Title, Stack, Paper } from '@mantine/core';
+import { Grid, Paper, Text, Title } from '@mantine/core';
+import { useTranslation } from 'react-i18next';
 import { InvitationForm } from '../components/InvitationForm';
 import { InvitationList } from '../components/InvitationList';
 import { hasRole } from '../lib/keycloak';
 
 export function InvitationsPage() {
+  const { t } = useTranslation();
+
   if (!hasRole('admin')) {
     return (
-      <Container>
-        <Paper shadow="sm" p="xl" withBorder>
-          <Title order={2} c="red">Access Denied</Title>
-          <p>You need admin privileges to access this page.</p>
-        </Paper>
-      </Container>
+      <Paper radius={24} p="xl" withBorder shadow="sm">
+        <Title order={2} size="h4" c="red">{t('denied.title')}</Title>
+        <Text mt="xs">{t('denied.description')}</Text>
+      </Paper>
     );
   }
 
   return (
-    <Container size="lg">
-      <Stack gap="xl">
-        <Title order={1}>User Invitations</Title>
+    <Grid gutter="lg">
+      <Grid.Col span={{ base: 12, md: 5 }}>
         <InvitationForm />
-        <Paper shadow="sm" p="xl" withBorder>
-          <Title order={2} mb="md">Pending Invitations</Title>
-          <InvitationList />
-        </Paper>
-      </Stack>
-    </Container>
+      </Grid.Col>
+      <Grid.Col span={{ base: 12, md: 7 }}>
+        <InvitationList />
+      </Grid.Col>
+    </Grid>
   );
-} 
+}
