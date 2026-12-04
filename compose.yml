@@ -1,4 +1,7 @@
-name: taramid
+# Safe anywhere: development and tests use this file alone, building the
+# images from source. Production adds its overrides with COMPOSE_FILE in
+# its .env.
+name: taramid-dev
 
 include:
   - path: ./taracert/compose.yml
@@ -6,6 +9,7 @@ include:
 services:
   api:
     image: ghcr.io/taradix/taramid-backend:${IMAGE_TAG:-dev}
+    build: backend
     depends_on:
       database:
         condition: service_healthy
@@ -30,6 +34,11 @@ services:
       interval: 10s
       timeout: 5s
       retries: 3
+    develop:
+      watch:
+        - action: sync+restart
+          path: ./backend/taramid
+          target: /app/taramid
 
   database:
     image: postgres:19-alpine
@@ -57,6 +66,7 @@ services:
 
   frontend:
     image: ghcr.io/taradix/taramid-frontend:${IMAGE_TAG:-dev}
+    build: frontend
     depends_on:
       api:
         condition: service_healthy
@@ -143,7 +153,6 @@ services:
       - ./nginx/conf.d/:/etc/nginx/conf.d/:ro
     networks:
       default:
-        ipv4_address: ${IPV4_NETWORK:-172.22.1}.240
         aliases:
           - taramid-nginx
     restart: always
@@ -151,8 +160,8 @@ services:
 networks:
   default:
     driver: bridge
-    driver_opts:
-      com.docker.network.bridge.name: br-taramid
+    # A fixed subnet, so the bridge gateway is never a LAN address, which
+    # nginx trusts with the Keycloak admin.
     ipam:
       driver: default
       config:
