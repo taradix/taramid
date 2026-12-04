@@ -1,6 +1,15 @@
 {
   "realm": "taram",
   "enabled": true,
+  "displayName": "Taram",
+  "displayNameHtml": "<div class=\"kc-logo-text\"><span>Taram</span></div>",
+  "loginTheme": "taram",
+  "internationalizationEnabled": true,
+  "supportedLocales": [
+    "en",
+    "fr"
+  ],
+  "defaultLocale": "en",
   "registrationAllowed": false,
   "registrationEmailAsUsername": true,
   "loginWithEmailAllowed": true,

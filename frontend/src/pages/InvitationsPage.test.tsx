@@ -11,12 +11,12 @@ describe('InvitationsPage', () => {
   it('denies access without the admin role', () => {
     vi.mocked(hasRole).mockReturnValue(false);
     renderWithProviders(<InvitationsPage />);
-    expect(screen.getByText('Access Denied')).toBeInTheDocument();
+    expect(screen.getByText('Access denied')).toBeInTheDocument();
   });
 
   it('shows the invitations to admins', () => {
     vi.mocked(hasRole).mockReturnValue(true);
     renderWithProviders(<InvitationsPage />);
-    expect(screen.getByText('User Invitations')).toBeInTheDocument();
+    expect(screen.getByText('Invite someone')).toBeInTheDocument();
   });
 });

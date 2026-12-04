@@ -7,7 +7,10 @@ vi.mock('./lib/keycloak', () => ({
   initKeycloak: vi.fn(),
   isAuthenticated: vi.fn(),
   login: vi.fn(),
+  logout: vi.fn(),
   hasRole: vi.fn(),
+  getUserName: vi.fn(),
+  resetPasswordUrl: vi.fn(),
 }));
 
 describe('App', () => {
@@ -15,6 +18,6 @@ describe('App', () => {
     vi.mocked(initKeycloak).mockResolvedValue(false);
     vi.mocked(isAuthenticated).mockReturnValue(false);
     render(<App />);
-    expect(await screen.findByRole('button', { name: 'Login' })).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: 'Sign in with Taram' })).toBeInTheDocument();
   });
 });

@@ -12,8 +12,8 @@ beforeEach(() => {
 });
 
 async function fillNames() {
-  await userEvent.type(screen.getByRole('textbox', { name: /First Name/ }), 'Ada');
-  await userEvent.type(screen.getByRole('textbox', { name: /Last Name/ }), 'Lovelace');
+  await userEvent.type(screen.getByRole('textbox', { name: /First name/ }), 'Ada');
+  await userEvent.type(screen.getByRole('textbox', { name: /Last name/ }), 'Lovelace');
 }
 
 describe('InvitationForm', () => {
@@ -21,7 +21,7 @@ describe('InvitationForm', () => {
     renderWithProviders(<InvitationForm />);
     await userEvent.type(screen.getByRole('textbox', { name: /Email/ }), 'nope');
     await fillNames();
-    await userEvent.click(screen.getByRole('button', { name: 'Send Invitation' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Send invitation' }));
 
     expect(await screen.findByText('Invalid email')).toBeInTheDocument();
     expect(invitationApi.createInvitation).not.toHaveBeenCalled();
@@ -29,14 +29,13 @@ describe('InvitationForm', () => {
 
   it('sends the invitation with the selected roles', async () => {
     vi.mocked(invitationApi.createInvitation).mockResolvedValue({
-      id: '1', email: 'ada@example.com', status: 'pending', expires_at: '', created: '',
+      id: '1', email: 'ada@example.com', roles: ['user'], status: 'pending', accepted_at: null, expires_at: '', created: '',
     });
     renderWithProviders(<InvitationForm />);
     await userEvent.type(screen.getByRole('textbox', { name: /Email/ }), 'ada@example.com');
     await fillNames();
-    await userEvent.click(screen.getByRole('textbox', { name: /Roles/ }));
-    await userEvent.click(await screen.findByRole('option', { name: 'User' }));
-    await userEvent.click(screen.getByRole('button', { name: 'Send Invitation' }));
+    await userEvent.click(screen.getByRole('checkbox', { name: 'User' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Send invitation' }));
 
     await vi.waitFor(() => expect(invitationApi.createInvitation).toHaveBeenCalled());
     expect(vi.mocked(invitationApi.createInvitation).mock.calls[0][0]).toEqual({

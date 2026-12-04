@@ -1,0 +1,57 @@
+{
+  "header": {
+    "subtitle": "Compte"
+  },
+  "language": {
+    "toggle": "Changer de langue"
+  },
+  "user": {
+    "logout": "Se déconnecter"
+  },
+  "login": {
+    "title": "Compte Taram",
+    "description": "Une seule connexion pour le clavardage, le courriel, le wiki, la météo et le statut.",
+    "signIn": "Se connecter avec Taram",
+    "forgot": "Mot de passe oublié?"
+  },
+  "denied": {
+    "title": "Accès refusé",
+    "description": "Il faut le rôle d'administrateur pour gérer les invitations."
+  },
+  "form": {
+    "title": "Inviter quelqu'un",
+    "email": "Courriel",
+    "firstName": "Prénom",
+    "lastName": "Nom",
+    "access": "Accès",
+    "send": "Envoyer l'invitation",
+    "sent": "Invitation envoyée",
+    "failed": "Impossible d'envoyer l'invitation",
+    "invalidEmail": "Courriel invalide",
+    "nameTooShort": "Au moins 2 caractères",
+    "accessRequired": "Choisissez au moins un accès"
+  },
+  "roles": {
+    "user": "Utilisateur",
+    "admin": "Administrateur"
+  },
+  "list": {
+    "title": "Invitations",
+    "empty": "Aucune invitation pour l'instant.",
+    "resend": "Renvoyer",
+    "revoke": "Révoquer",
+    "resent": "Invitation renvoyée",
+    "revoked": "Invitation révoquée",
+    "expires": "Expire {{when}}",
+    "accepted": "Acceptée {{when}}",
+    "status": {
+      "pending": "En attente",
+      "accepted": "Acceptée",
+      "expired": "Expirée"
+    }
+  },
+  "footer": {
+    "copyright": "© {{year}} taram.ca",
+    "code": "Code source"
+  }
+}
