@@ -1,5 +1,6 @@
 """Integration tests for the nginx service."""
 
+import pytest
 from hamcrest import assert_that, has_entries
 
 
@@ -26,3 +27,20 @@ def test_nginx_api_accepts_keycloak_token(env_vars, nginx_client):
     }).json()["access_token"]
     response = nginx_client.get("/api/invitations", headers={"Authorization": f"Bearer {token}"})
     assert response.status_code == 200
+
+
+@pytest.mark.parametrize("path, status_code", [
+    ("/login/generic_oauth", 200),
+    ("/elsewhere", 400),
+])
+def test_nginx_keycloak_grafana_redirect(path, status_code, env_vars, nginx_client):
+    """Keycloak should start the Grafana login only for its redirect URI."""
+    response = nginx_client.get("/auth/realms/taram/protocol/openid-connect/auth", params={
+        "client_id": "grafana",
+        "response_type": "code",
+        "scope": "openid",
+        "redirect_uri": f"{env_vars['GRAFANA_URL']}{path}",
+        "code_challenge": "a" * 43,
+        "code_challenge_method": "S256",
+    })
+    assert response.status_code == status_code
