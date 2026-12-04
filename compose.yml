@@ -40,6 +40,16 @@ services:
           path: ./backend/taramid
           target: /app/taramid
 
+  blackbox-exporter:
+    image: prom/blackbox-exporter:v0.29.1
+    volumes:
+      - ./blackbox_exporter/config.yml:/etc/blackbox_exporter/config.yml:ro
+    networks:
+      default:
+        aliases:
+          - taramid-blackbox-exporter
+    restart: always
+
   database:
     image: postgres:19-alpine
     volumes:
@@ -157,6 +167,36 @@ services:
           - taramid-nginx
     restart: always
 
+  nginx-exporter:
+    image: nginx/nginx-prometheus-exporter:1.5.3
+    depends_on:
+      nginx:
+        condition: service_started
+    networks:
+      default:
+        aliases:
+          - taramid-nginx-exporter
+    command:
+      - '-nginx.scrape-uri=http://taramid-nginx:8080/nginx_status'
+    restart: always
+
+  prometheus:
+    image: prom/prometheus:v3.16.0
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus-data:/prometheus
+    networks:
+      default:
+        aliases:
+          - taramid-prometheus
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+      - '--web.console.libraries=/usr/share/prometheus/console_libraries'
+      - '--web.console.templates=/usr/share/prometheus/consoles'
+      - '--storage.tsdb.retention.time=30d'
+    restart: always
+
 networks:
   default:
     driver: bridge
@@ -167,3 +207,4 @@ networks:
 
 volumes:
   keycloak-database-data:
+  prometheus-data:
