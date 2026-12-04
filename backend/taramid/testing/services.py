@@ -26,7 +26,7 @@ def env_vars():
         "KEYCLOAK_ADMIN": "admin",
         "KEYCLOAK_ADMIN_PASSWORD": "test",
         "KEYCLOAK_URL": "http://taramid-keycloak:8080/auth",
-        "KEYCLOAK_REALM": "tara",
+        "KEYCLOAK_REALM": "taram",
         "KEYCLOAK_CLIENT_ID": "taramid",
         "KEYCLOAK_CLIENT_SECRET": "test",
     }
