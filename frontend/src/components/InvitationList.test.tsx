@@ -10,8 +10,8 @@ vi.mock('../lib/api', () => ({
 }));
 
 const invitations: InvitationResponse[] = [
-  { id: 'p1', email: 'pending@example.com', status: 'pending', created: '2026-12-01T10:00:00Z', expires_at: '2026-12-08T10:00:00Z' },
-  { id: 'a1', email: 'accepted@example.com', status: 'accepted', created: '2026-11-01T10:00:00Z', expires_at: '2026-11-08T10:00:00Z' },
+  { id: 'p1', email: 'pending@example.com', roles: ['user'], status: 'pending', accepted_at: null, created: '2026-12-01T10:00:00Z', expires_at: '2026-12-08T10:00:00Z' },
+  { id: 'a1', email: 'accepted@example.com', roles: ['user'], status: 'accepted', accepted_at: '2026-11-02T10:00:00Z', created: '2026-11-01T10:00:00Z', expires_at: '2026-11-08T10:00:00Z' },
 ];
 
 describe('InvitationList', () => {
@@ -26,7 +26,8 @@ describe('InvitationList', () => {
     vi.mocked(invitationApi.getInvitations).mockResolvedValue(invitations);
     renderWithProviders(<InvitationList />);
     await screen.findByText('pending@example.com');
-    expect(screen.getAllByRole('button')).toHaveLength(2);
+    expect(screen.getAllByRole('button', { name: 'Resend' })).toHaveLength(1);
+    expect(screen.getAllByRole('button', { name: 'Revoke' })).toHaveLength(1);
   });
 
   it('revokes a pending invitation', async () => {
@@ -34,8 +35,7 @@ describe('InvitationList', () => {
     vi.mocked(invitationApi.revokeInvitation).mockResolvedValue(undefined);
     renderWithProviders(<InvitationList />);
     await screen.findByText('pending@example.com');
-    const [, revoke] = screen.getAllByRole('button');
-    await userEvent.click(revoke);
+    await userEvent.click(screen.getByRole('button', { name: 'Revoke' }));
     await vi.waitFor(() => expect(invitationApi.revokeInvitation).toHaveBeenCalled());
     expect(vi.mocked(invitationApi.revokeInvitation).mock.calls[0][0]).toBe('p1');
   });

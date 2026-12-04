@@ -91,6 +91,8 @@ services:
     depends_on:
       database:
         condition: service_healthy
+    volumes:
+      - ./keycloak/themes/taram:/opt/keycloak/themes/taram:ro
     environment:
       KC_DB: postgres
       KC_DB_URL: jdbc:postgresql://taramid-database:5432/${KEYCLOAK_DB_NAME}
