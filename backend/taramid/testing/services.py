@@ -82,6 +82,14 @@ def nginx_service(compose_server):
         yield service
 
 
+@pytest.fixture(scope="session")
+def keycloak_service(compose_server, nginx_service):
+    """Keycloak service fixture, once nginx is up and keycloak-config has applied the realm."""
+    server = compose_server("started in")
+    with server.run("keycloak") as service:
+        yield service
+
+
 @pytest.fixture
 def nginx_client(nginx_service):
     """Client to the nginx service fixture, over the self-signed dev cert."""

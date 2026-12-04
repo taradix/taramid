@@ -68,10 +68,10 @@ export function InvitationList() {
               </Badge>
             </Table.Td>
             <Table.Td>
-              {format(new Date(invitation.createdAt), 'PPp')}
+              {format(new Date(invitation.created), 'PPp')}
             </Table.Td>
             <Table.Td>
-              {format(new Date(invitation.expiresAt), 'PPp')}
+              {format(new Date(invitation.expires_at), 'PPp')}
             </Table.Td>
             <Table.Td>
               <Group gap="xs">

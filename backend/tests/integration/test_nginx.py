@@ -29,17 +29,19 @@ def test_nginx_api_accepts_keycloak_token(env_vars, nginx_client):
     assert response.status_code == 200
 
 
-@pytest.mark.parametrize("path, status_code", [
-    ("/login/generic_oauth", 200),
-    ("/elsewhere", 400),
+@pytest.mark.parametrize("client_id, redirect_uri, status_code", [
+    ("grafana", "{GRAFANA_URL}/login/generic_oauth", 200),
+    ("grafana", "{GRAFANA_URL}/elsewhere", 400),
+    ("taramid-frontend", "https://{SERVER_HOSTNAME}/invitations", 200),
+    ("taramid-frontend", "https://elsewhere.test.local/", 400),
 ])
-def test_nginx_keycloak_grafana_redirect(path, status_code, env_vars, nginx_client):
-    """Keycloak should start the Grafana login only for its redirect URI."""
+def test_nginx_keycloak_login_redirect(client_id, redirect_uri, status_code, env_vars, nginx_client):
+    """Keycloak should start a client's login only for its redirect URIs."""
     response = nginx_client.get("/auth/realms/taram/protocol/openid-connect/auth", params={
-        "client_id": "grafana",
+        "client_id": client_id,
         "response_type": "code",
         "scope": "openid",
-        "redirect_uri": f"{env_vars['GRAFANA_URL']}{path}",
+        "redirect_uri": redirect_uri.format(**env_vars),
         "code_challenge": "a" * 43,
         "code_challenge_method": "S256",
     })

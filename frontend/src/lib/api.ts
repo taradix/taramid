@@ -1,9 +1,7 @@
 import axios from 'axios';
 import { getToken } from './keycloak';
 
-const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL,
-});
+const api = axios.create();
 
 // Add token to requests
 api.interceptors.request.use(async (config) => {
@@ -16,8 +14,8 @@ api.interceptors.request.use(async (config) => {
 
 export interface InvitationRequest {
   email: string;
-  firstName: string;
-  lastName: string;
+  first_name: string;
+  last_name: string;
   roles: string[];
 }
 
@@ -25,8 +23,8 @@ export interface InvitationResponse {
   id: string;
   email: string;
   status: 'pending' | 'accepted' | 'expired';
-  expiresAt: string;
-  createdAt: string;
+  expires_at: string;
+  created: string;
 }
 
 export const invitationApi = {
