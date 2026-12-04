@@ -124,6 +124,8 @@ services:
       SMTP_USERNAME: ${SMTP_USERNAME}
       SMTP_PASSWORD: ${SMTP_PASSWORD}
       SMTP_FROM: ${SMTP_FROM:-noreply@taram.ca}
+      GRAFANA_URL: ${GRAFANA_URL}
+      GRAFANA_CLIENT_SECRET: ${GRAFANA_CLIENT_SECRET}
     restart: no
 
   nginx:

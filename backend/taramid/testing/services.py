@@ -32,6 +32,8 @@ def env_vars():
         "SMTP_HOST": "smtp.test.local",
         "SMTP_USERNAME": "noreply@test.local",
         "SMTP_PASSWORD": "test",
+        "GRAFANA_URL": "https://grafana.test.local/grafana",
+        "GRAFANA_CLIENT_SECRET": "test",
     }
 
 
