@@ -29,6 +29,9 @@ def env_vars():
         "KEYCLOAK_REALM": "taram",
         "KEYCLOAK_CLIENT_ID": "taramid",
         "KEYCLOAK_CLIENT_SECRET": "test",
+        "SMTP_HOST": "smtp.test.local",
+        "SMTP_USERNAME": "noreply@test.local",
+        "SMTP_PASSWORD": "test",
     }
 
 
