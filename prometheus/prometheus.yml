@@ -1,0 +1,36 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+  external_labels:
+    cluster: 'mid'
+    replica: '1'
+
+scrape_configs:
+  - job_name: 'blackbox-http'
+    metrics_path: /probe
+    params:
+      module: [http_2xx]
+    static_configs:
+      - targets:
+          - https://taramid-nginx:443
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: __param_target
+      - source_labels: [__param_target]
+        target_label: instance
+      - target_label: __address__
+        replacement: taramid-blackbox-exporter:9115
+
+  # The management port, under KC_HTTP_RELATIVE_PATH like the healthcheck.
+  - job_name: 'keycloak'
+    metrics_path: /auth/metrics
+    static_configs:
+      - targets: ['taramid-keycloak:9000']
+
+  - job_name: 'nginx'
+    static_configs:
+      - targets: ['taramid-nginx-exporter:9113']
+
+  - job_name: 'prometheus'
+    static_configs:
+      - targets: ['taramid-prometheus:9090']
