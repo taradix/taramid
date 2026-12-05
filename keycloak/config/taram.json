@@ -160,6 +160,37 @@
       ]
     },
     {
+      "clientId": "mail",
+      "name": "Courriel",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "rootUrl": "$(env:MAIL_URL)",
+      "redirectUris": [
+        "$(env:MAIL_URL)/sso/callback"
+      ],
+      "attributes": {
+        "pkce.code.challenge.method": "S256"
+      },
+      "secret": "$(env:MAIL_CLIENT_SECRET)",
+      "protocolMappers": [
+        {
+          "name": "groups",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-group-membership-mapper",
+          "config": {
+            "claim.name": "groups",
+            "full.path": "false",
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "userinfo.token.claim": "true"
+          }
+        }
+      ]
+    },
+    {
       "clientId": "portal",
       "name": "taram.ca",
       "enabled": true,

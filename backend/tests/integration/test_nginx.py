@@ -36,6 +36,8 @@ def test_nginx_api_accepts_keycloak_token(env_vars, nginx_client):
     ("taramid-frontend", "https://elsewhere.test.local/", 400),
     ("portal", "{PORTAL_URL}/", 200),
     ("portal", "https://elsewhere.test.local/", 400),
+    ("mail", "{MAIL_URL}/sso/callback", 200),
+    ("mail", "{MAIL_URL}/elsewhere", 400),
 ])
 def test_nginx_keycloak_login_redirect(client_id, redirect_uri, status_code, env_vars, nginx_client):
     """Keycloak should start a client's login only for its redirect URIs."""
