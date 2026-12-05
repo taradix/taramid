@@ -48,7 +48,7 @@ class InvitationModel(TimestampMixin, SQLModel):
     email: Mapped[str] = mapped_column(String(255), unique=True)
     first_name: Mapped[str] = mapped_column(String(100))
     last_name: Mapped[str] = mapped_column(String(100))
-    roles: Mapped[list[str]] = mapped_column(JSON)
+    groups: Mapped[list[str]] = mapped_column(JSON)
     status: Mapped[str] = mapped_column(
         Enum("pending", "accepted", "expired", name="invitation_status"),
         default="pending",
@@ -56,3 +56,4 @@ class InvitationModel(TimestampMixin, SQLModel):
     expires_at: Mapped[dt] = mapped_column(DateTime(timezone=True))
     accepted_at: Mapped[dt | None] = mapped_column(DateTime(timezone=True), nullable=True)
     created_by: Mapped[uuid.UUID] = mapped_column(Uuid)
+    user_id: Mapped[uuid.UUID | None] = mapped_column(Uuid, nullable=True)

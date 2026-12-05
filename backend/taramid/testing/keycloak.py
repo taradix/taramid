@@ -6,29 +6,50 @@ import uuid
 from attrs import define, field
 from jwcrypto import jwk, jwt
 from keycloak import KeycloakOpenID
+from keycloak.exceptions import KeycloakGetError, KeycloakPostError
 
 
 @define
 class FakeKeycloakAdmin:
     """In-memory KeycloakAdmin for the calls taramid makes."""
 
-    realm_roles: list[str] = field(factory=lambda: ["user", "admin"])
+    groups: dict[str, str] = field(factory=lambda: {
+        name: str(uuid.uuid4()) for name in ["grafana", "grafana-admin", "mail", "mail-admin"]
+    })
     users: dict[str, dict] = field(factory=dict)
+    emails: list[dict] = field(factory=list)
+    email_error: Exception | None = None
 
-    def get_realm_roles(self):
-        return [self.get_realm_role(name) for name in self.realm_roles]
-
-    def get_realm_role(self, role_name):
-        return {"id": f"id-{role_name}", "name": role_name}
+    def get_groups(self):
+        return [{"id": group_id, "name": name} for name, group_id in self.groups.items()]
 
     def create_user(self, payload):
+        if any(user["username"] == payload["username"] for user in self.users.values()):
+            raise KeycloakPostError(response_code=409)
         user_id = str(uuid.uuid4())
-        self.users[user_id] = {**payload, "realmRoles": []}
+        self.users[user_id] = {**payload, "groups": []}
         return user_id
 
-    def assign_realm_roles(self, user_id, roles):
-        """Keycloak finds roles by id, so roles without one fail like there."""
-        self.users[user_id]["realmRoles"].extend(role["id"].removeprefix("id-") for role in roles)
+    def get_user(self, user_id):
+        if user_id not in self.users:
+            raise KeycloakGetError(response_code=404)
+        return self.users[user_id]
+
+    def delete_user(self, user_id):
+        del self.users[user_id]
+
+    def group_user_add(self, user_id, group_id):
+        name = next(name for name, gid in self.groups.items() if gid == group_id)
+        self.users[user_id]["groups"].append(name)
+
+    def send_update_account(self, user_id, payload, client_id=None, lifespan=None, redirect_uri=None):
+        if self.email_error:
+            raise self.email_error
+        self.emails.append({"user_id": user_id, "actions": payload, "client_id": client_id, "redirect_uri": redirect_uri})
+
+    def set_password(self, user_id):
+        """Complete the email link like the invited user would."""
+        self.users[user_id]["requiredActions"] = []
 
 
 class FakeKeycloakOpenID(KeycloakOpenID):

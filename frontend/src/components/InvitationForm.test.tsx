@@ -18,7 +18,7 @@ async function fillNames() {
 
 describe('InvitationForm', () => {
   it('rejects an invalid email', async () => {
-    renderWithProviders(<InvitationForm />);
+    renderWithProviders(<InvitationForm groups={['grafana', 'mail']} />);
     await userEvent.type(screen.getByRole('textbox', { name: /Email/ }), 'nope');
     await fillNames();
     await userEvent.click(screen.getByRole('button', { name: 'Send invitation' }));
@@ -27,19 +27,19 @@ describe('InvitationForm', () => {
     expect(invitationApi.createInvitation).not.toHaveBeenCalled();
   });
 
-  it('sends the invitation with the selected roles', async () => {
+  it('sends the invitation with the selected groups', async () => {
     vi.mocked(invitationApi.createInvitation).mockResolvedValue({
-      id: '1', email: 'ada@example.com', roles: ['user'], status: 'pending', accepted_at: null, expires_at: '', created: '',
+      id: '1', email: 'ada@example.com', groups: ['mail'], status: 'pending', accepted_at: null, expires_at: '', created: '',
     });
-    renderWithProviders(<InvitationForm />);
+    renderWithProviders(<InvitationForm groups={['grafana', 'mail']} />);
     await userEvent.type(screen.getByRole('textbox', { name: /Email/ }), 'ada@example.com');
     await fillNames();
-    await userEvent.click(screen.getByRole('checkbox', { name: 'User' }));
+    await userEvent.click(screen.getByRole('checkbox', { name: 'mail' }));
     await userEvent.click(screen.getByRole('button', { name: 'Send invitation' }));
 
     await vi.waitFor(() => expect(invitationApi.createInvitation).toHaveBeenCalled());
     expect(vi.mocked(invitationApi.createInvitation).mock.calls[0][0]).toEqual({
-      email: 'ada@example.com', first_name: 'Ada', last_name: 'Lovelace', roles: ['user'],
+      email: 'ada@example.com', first_name: 'Ada', last_name: 'Lovelace', groups: ['mail'], locale: 'en',
     });
   });
 });

@@ -16,7 +16,7 @@
   },
   "denied": {
     "title": "Access denied",
-    "description": "You need the administrator role to manage invitations."
+    "description": "You need to be an administrator of a service to invite people."
   },
   "form": {
     "title": "Invite someone",
@@ -30,10 +30,6 @@
     "invalidEmail": "Invalid email",
     "nameTooShort": "At least 2 characters",
     "accessRequired": "Choose at least one access"
-  },
-  "roles": {
-    "user": "User",
-    "admin": "Administrator"
   },
   "list": {
     "title": "Invitations",

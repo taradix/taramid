@@ -1,31 +1,27 @@
 """API service."""
 
 import logging
+import os
 import uuid
 from typing import Annotated
 
 from fastapi import Depends, FastAPI, HTTPException, Request, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
-from pydantic import BaseModel, Field
 
-from taramid.auth import get_current_user_id, get_current_user_roles
+from taramid.auth import CurrentUser, get_current_user
 from taramid.db import db_transaction
 from taramid.deps import DbDep, KeycloakAdminDep
 from taramid.invitation import (
     InvitationAlreadyExistsError,
     InvitationCreate,
     InvitationDetails,
-    InvitationExpiredError,
     InvitationManager,
     InvitationNotFoundError,
     InvitationValidationError,
+    get_grantable_groups,
 )
-
-
-class InvitationAccept(BaseModel):
-
-    password: str = Field(..., min_length=8)
+from taramid.models import InvitationModel
 
 logger = logging.getLogger(__name__)
 
@@ -43,19 +39,33 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-
-def require_admin(roles: Annotated[list[str], Depends(get_current_user_roles)]) -> None:
-    if "admin" not in roles:
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="Admin role required",
-        )
+UserDep = Annotated[CurrentUser, Depends(get_current_user)]
 
 
 def get_invitation_manager(db: DbDep, keycloak_admin: KeycloakAdminDep) -> InvitationManager:
-    return InvitationManager(db=db, keycloak_admin=keycloak_admin)
+    return InvitationManager(db=db, keycloak_admin=keycloak_admin, redirect_uri=os.getenv("PORTAL_URL", "") + "/")
 
 InvitationManagerDep = Annotated[InvitationManager, Depends(get_invitation_manager)]
+
+
+def get_grantable(user: UserDep, manager: InvitationManagerDep) -> list[str]:
+    return get_grantable_groups(user.roles, user.groups, manager.get_group_names())
+
+
+def require_inviter(grantable: Annotated[list[str], Depends(get_grantable)]) -> list[str]:
+    if not grantable:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not allowed to invite")
+    return grantable
+
+InviterDep = Annotated[list[str], Depends(require_inviter)]
+
+
+def get_own_invitation(invitation_id: uuid.UUID, user: UserDep, manager: InvitationManagerDep) -> InvitationModel:
+    """Return the invitation, if the user is an admin or sent it."""
+    invitation = manager.get_invitation(invitation_id)
+    if "admin" not in user.roles and invitation.created_by != user.id:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not your invitation")
+    return invitation
 
 
 @app.get("/")
@@ -72,47 +82,57 @@ def health():
     return {"status": "healthy"}
 
 
-@app.get("/api/invitations", dependencies=[Depends(get_current_user_id)])
-def get_invitations(manager: InvitationManagerDep) -> list[InvitationDetails]:
-    return [InvitationDetails.model_validate(i) for i in manager.get_invitations()]
+@app.get("/api/groups")
+def get_groups(grantable: Annotated[list[str], Depends(get_grantable)]) -> list[str]:
+    return grantable
 
 
-@app.post("/api/invitations", dependencies=[Depends(require_admin)])
+@app.get("/api/invitations", dependencies=[Depends(require_inviter)])
+def get_invitations(user: UserDep, manager: InvitationManagerDep) -> list[InvitationDetails]:
+    with db_transaction(manager.db):
+        invitations = manager.get_invitations(None if "admin" in user.roles else user.id)
+
+    return [InvitationDetails.model_validate(i) for i in invitations]
+
+
+@app.post("/api/invitations")
 def post_invitation(
     create: InvitationCreate,
+    grantable: InviterDep,
+    user: UserDep,
     manager: InvitationManagerDep,
-    creator_id: Annotated[str, Depends(get_current_user_id)],
 ) -> InvitationDetails:
+    forbidden = set(create.groups) - set(grantable)
+    if forbidden:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail=f"Not allowed to invite to: {', '.join(sorted(forbidden))}",
+        )
+
     with db_transaction(manager.db):
-        invitation = manager.create_invitation(create, uuid.UUID(creator_id))
+        invitation = manager.create_invitation(create, user.id)
 
     return InvitationDetails.model_validate(invitation)
 
 
-@app.post("/api/invitations/{invitation_id}/resend", dependencies=[Depends(require_admin)])
-def resend_invitation(invitation_id: uuid.UUID, manager: InvitationManagerDep) -> InvitationDetails:
-    with db_transaction(manager.db):
-        invitation = manager.resend_invitation(invitation_id)
-
-    return InvitationDetails.model_validate(invitation)
-
-
-@app.delete("/api/invitations/{invitation_id}", dependencies=[Depends(require_admin)])
-def delete_invitation(invitation_id: uuid.UUID, manager: InvitationManagerDep) -> InvitationDetails:
-    with db_transaction(manager.db):
-        invitation = manager.revoke_invitation(invitation_id)
-
-    return InvitationDetails.model_validate(invitation)
-
-
-@app.post("/api/invitations/{invitation_id}/accept")
-def accept_invitation(
-    invitation_id: uuid.UUID,
-    accept: InvitationAccept,
+@app.post("/api/invitations/{invitation_id}/resend")
+def resend_invitation(
+    invitation: Annotated[InvitationModel, Depends(get_own_invitation)],
     manager: InvitationManagerDep,
 ) -> InvitationDetails:
     with db_transaction(manager.db):
-        invitation = manager.accept_invitation(invitation_id, accept.password)
+        invitation = manager.resend_invitation(invitation.id)
+
+    return InvitationDetails.model_validate(invitation)
+
+
+@app.delete("/api/invitations/{invitation_id}")
+def delete_invitation(
+    invitation: Annotated[InvitationModel, Depends(get_own_invitation)],
+    manager: InvitationManagerDep,
+) -> InvitationDetails:
+    with db_transaction(manager.db):
+        invitation = manager.revoke_invitation(invitation.id)
 
     return InvitationDetails.model_validate(invitation)
 
@@ -121,7 +141,6 @@ error_handlers = {
     InvitationAlreadyExistsError: 409,
     InvitationNotFoundError: 404,
     InvitationValidationError: 400,
-    InvitationExpiredError: 410,
 }
 
 

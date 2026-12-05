@@ -52,7 +52,7 @@ export function InvitationList() {
                   {t(`list.status.${invitation.status}`)}
                 </Badge>
               </Group>
-              <Text size="sm" mt={4}>{invitation.roles.map((role) => t(`roles.${role}`)).join(' · ')}</Text>
+              <Text size="sm" mt={4}>{invitation.groups.join(' · ')}</Text>
               <Group justify="space-between" mt="xs">
                 <Text size="sm" c="dimmed">{detail(invitation)}</Text>
                 {invitation.status === 'pending' && (

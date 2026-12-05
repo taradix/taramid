@@ -5,23 +5,22 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { invitationApi, type InvitationRequest } from '../lib/api';
 
-const roles = ['user', 'admin'];
-
-export function InvitationForm() {
-  const { t } = useTranslation();
+export function InvitationForm({ groups }: { groups: string[] }) {
+  const { t, i18n } = useTranslation();
   const queryClient = useQueryClient();
   const form = useForm<InvitationRequest>({
     initialValues: {
       email: '',
       first_name: '',
       last_name: '',
-      roles: [],
+      groups: [],
+      locale: 'en',
     },
     validate: {
       email: (value) => (/^\S+@\S+$/.test(value) ? null : t('form.invalidEmail')),
       first_name: (value) => (value.length < 2 ? t('form.nameTooShort') : null),
       last_name: (value) => (value.length < 2 ? t('form.nameTooShort') : null),
-      roles: (value) => (value.length === 0 ? t('form.accessRequired') : null),
+      groups: (value) => (value.length === 0 ? t('form.accessRequired') : null),
     },
   });
 
@@ -40,7 +39,7 @@ export function InvitationForm() {
   return (
     <Paper radius={24} p="xl" withBorder shadow="sm">
       <Title order={2} size="h4" mb="md">{t('form.title')}</Title>
-      <form onSubmit={form.onSubmit((values) => createInvitation.mutate(values))}>
+      <form onSubmit={form.onSubmit((values) => createInvitation.mutate({ ...values, locale: i18n.language.startsWith('fr') ? 'fr' : 'en' }))}>
         <Stack>
           <TextInput
             required
@@ -52,10 +51,10 @@ export function InvitationForm() {
             <TextInput required label={t('form.firstName')} {...form.getInputProps('first_name')} />
             <TextInput required label={t('form.lastName')} {...form.getInputProps('last_name')} />
           </Group>
-          <Checkbox.Group label={t('form.access')} withAsterisk {...form.getInputProps('roles')}>
+          <Checkbox.Group label={t('form.access')} withAsterisk {...form.getInputProps('groups')}>
             <Stack gap="xs" mt="xs">
-              {roles.map((role) => (
-                <Checkbox key={role} value={role} label={t(`roles.${role}`)} />
+              {groups.map((group) => (
+                <Checkbox key={group} value={group} label={group} />
               ))}
             </Stack>
           </Checkbox.Group>

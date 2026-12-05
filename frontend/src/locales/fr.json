@@ -16,7 +16,7 @@
   },
   "denied": {
     "title": "Accès refusé",
-    "description": "Il faut le rôle d'administrateur pour gérer les invitations."
+    "description": "Il faut être administrateur d'un service pour inviter des gens."
   },
   "form": {
     "title": "Inviter quelqu'un",
@@ -30,10 +30,6 @@
     "invalidEmail": "Courriel invalide",
     "nameTooShort": "Au moins 2 caractères",
     "accessRequired": "Choisissez au moins un accès"
-  },
-  "roles": {
-    "user": "Utilisateur",
-    "admin": "Administrateur"
   },
   "list": {
     "title": "Invitations",
