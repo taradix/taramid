@@ -64,3 +64,9 @@ def test_nginx_keycloak_portal_token_cors(origin, allowed, env_vars, nginx_clien
         "redirect_uri": f"{origin}/",
     })
     assert (response.headers.get("access-control-allow-origin") == origin) is allowed
+
+
+def test_nginx_leaves_keycloak_framing_to_keycloak(nginx_client):
+    """nginx should not forbid framing under /auth/, where Keycloak serves pages meant for other sites' iframes."""
+    response = nginx_client.get("/auth/realms/taram/protocol/openid-connect/3p-cookies/step1.html")
+    assert "x-frame-options" not in response.headers
