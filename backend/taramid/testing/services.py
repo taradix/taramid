@@ -35,6 +35,8 @@ def env_vars():
         "GRAFANA_URL": "https://grafana.test.local/grafana",
         "GRAFANA_CLIENT_SECRET": "test",
         "PORTAL_URL": "https://portal.test.local",
+        "MAIL_URL": "https://mail.test.local",
+        "MAIL_CLIENT_SECRET": "test",
         "CERT_SELF_SIGNED": "1",
     }
 

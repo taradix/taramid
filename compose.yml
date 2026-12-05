@@ -145,6 +145,8 @@ services:
       GRAFANA_URL: ${GRAFANA_URL}
       GRAFANA_CLIENT_SECRET: ${GRAFANA_CLIENT_SECRET}
       PORTAL_URL: ${PORTAL_URL}
+      MAIL_URL: ${MAIL_URL}
+      MAIL_CLIENT_SECRET: ${MAIL_CLIENT_SECRET}
     restart: no
 
   nginx:
