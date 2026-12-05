@@ -16,13 +16,14 @@ export interface InvitationRequest {
   email: string;
   first_name: string;
   last_name: string;
-  roles: string[];
+  groups: string[];
+  locale: 'en' | 'fr';
 }
 
 export interface InvitationResponse {
   id: string;
   email: string;
-  roles: string[];
+  groups: string[];
   status: 'pending' | 'accepted' | 'expired';
   expires_at: string;
   accepted_at: string | null;
@@ -30,6 +31,11 @@ export interface InvitationResponse {
 }
 
 export const invitationApi = {
+  getGroups: async () => {
+    const response = await api.get<string[]>('/api/groups');
+    return response.data;
+  },
+
   createInvitation: async (data: InvitationRequest) => {
     const response = await api.post<InvitationResponse>('/api/invitations', data);
     return response.data;

@@ -8,7 +8,6 @@ vi.mock('./lib/keycloak', () => ({
   isAuthenticated: vi.fn(),
   login: vi.fn(),
   logout: vi.fn(),
-  hasRole: vi.fn(),
   getUserName: vi.fn(),
   resetPasswordUrl: vi.fn(),
 }));

@@ -25,7 +25,7 @@ def test_nginx_api_accepts_keycloak_token(env_vars, nginx_client):
         "client_id": env_vars["KEYCLOAK_CLIENT_ID"],
         "client_secret": env_vars["KEYCLOAK_CLIENT_SECRET"],
     }).json()["access_token"]
-    response = nginx_client.get("/api/invitations", headers={"Authorization": f"Bearer {token}"})
+    response = nginx_client.get("/api/groups", headers={"Authorization": f"Bearer {token}"})
     assert response.status_code == 200
 
 

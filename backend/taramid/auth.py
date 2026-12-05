@@ -1,7 +1,9 @@
 """Authentication layer for JWT validation via Keycloak."""
 
+import uuid
 from typing import Annotated
 
+from attrs import define
 from fastapi import Depends, HTTPException, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from jwcrypto import jwk
@@ -43,11 +45,19 @@ def decode_token(token: str, openid: KeycloakOpenID) -> dict:
         raise InvalidTokenError("Invalid authentication credentials") from e
 
 
-def get_current_user_id(
+@define(frozen=True)
+class CurrentUser:
+
+    id: uuid.UUID
+    roles: list[str]
+    groups: list[str]
+
+
+def get_current_user(
     credentials: Annotated[HTTPAuthorizationCredentials, Depends(_security)],
     openid: KeycloakOpenIDDep,
-) -> str:
-    """Return the user ID from the JWT token."""
+) -> CurrentUser:
+    """Return the user of the JWT token, with its realm roles and groups."""
     try:
         token_info = decode_token(credentials.credentials, openid)
     except InvalidTokenError as e:
@@ -57,21 +67,8 @@ def get_current_user_id(
             headers={"WWW-Authenticate": "Bearer"},
         ) from e
 
-    return token_info["sub"]
-
-
-def get_current_user_roles(
-    credentials: Annotated[HTTPAuthorizationCredentials, Depends(_security)],
-    openid: KeycloakOpenIDDep,
-) -> list[str]:
-    """Return the realm roles from the JWT token."""
-    try:
-        token_info = decode_token(credentials.credentials, openid)
-    except InvalidTokenError as e:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail=str(e),
-            headers={"WWW-Authenticate": "Bearer"},
-        ) from e
-
-    return token_info.get("realm_access", {}).get("roles", [])
+    return CurrentUser(
+        id=uuid.UUID(token_info["sub"]),
+        roles=token_info.get("realm_access", {}).get("roles", []),
+        groups=token_info.get("groups", []),
+    )

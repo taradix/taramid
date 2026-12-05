@@ -10,8 +10,8 @@ vi.mock('../lib/api', () => ({
 }));
 
 const invitations: InvitationResponse[] = [
-  { id: 'p1', email: 'pending@example.com', roles: ['user'], status: 'pending', accepted_at: null, created: '2026-12-01T10:00:00Z', expires_at: '2026-12-08T10:00:00Z' },
-  { id: 'a1', email: 'accepted@example.com', roles: ['user'], status: 'accepted', accepted_at: '2026-11-02T10:00:00Z', created: '2026-11-01T10:00:00Z', expires_at: '2026-11-08T10:00:00Z' },
+  { id: 'p1', email: 'pending@example.com', groups: ['grafana'], status: 'pending', accepted_at: null, created: '2026-12-01T10:00:00Z', expires_at: '2026-12-08T10:00:00Z' },
+  { id: 'a1', email: 'accepted@example.com', groups: ['grafana'], status: 'accepted', accepted_at: '2026-11-02T10:00:00Z', created: '2026-11-01T10:00:00Z', expires_at: '2026-11-08T10:00:00Z' },
 ];
 
 describe('InvitationList', () => {
