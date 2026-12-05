@@ -146,6 +146,40 @@
           }
         }
       ]
+    },
+    {
+      "clientId": "portal",
+      "name": "taram.ca",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "rootUrl": "$(env:PORTAL_URL)",
+      "redirectUris": [
+        "$(env:PORTAL_URL)/*"
+      ],
+      "webOrigins": [
+        "$(env:PORTAL_URL)"
+      ],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "$(env:PORTAL_URL)/*"
+      },
+      "protocolMappers": [
+        {
+          "name": "groups",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-group-membership-mapper",
+          "config": {
+            "claim.name": "groups",
+            "full.path": "false",
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "userinfo.token.claim": "true"
+          }
+        }
+      ]
     }
   ],
   "groups": [
@@ -154,6 +188,12 @@
     },
     {
       "name": "grafana-admin"
+    },
+    {
+      "name": "mail"
+    },
+    {
+      "name": "mail-admin"
     }
   ],
   "users": [

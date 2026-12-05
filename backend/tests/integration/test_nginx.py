@@ -34,6 +34,8 @@ def test_nginx_api_accepts_keycloak_token(env_vars, nginx_client):
     ("grafana", "{GRAFANA_URL}/elsewhere", 400),
     ("taramid-frontend", "https://{SERVER_HOSTNAME}/invitations", 200),
     ("taramid-frontend", "https://elsewhere.test.local/", 400),
+    ("portal", "{PORTAL_URL}/", 200),
+    ("portal", "https://elsewhere.test.local/", 400),
 ])
 def test_nginx_keycloak_login_redirect(client_id, redirect_uri, status_code, env_vars, nginx_client):
     """Keycloak should start a client's login only for its redirect URIs."""
@@ -46,3 +48,25 @@ def test_nginx_keycloak_login_redirect(client_id, redirect_uri, status_code, env
         "code_challenge_method": "S256",
     })
     assert response.status_code == status_code
+
+
+@pytest.mark.parametrize("origin, allowed", [
+    ("{PORTAL_URL}", True),
+    ("https://elsewhere.test.local", False),
+])
+def test_nginx_keycloak_portal_token_cors(origin, allowed, env_vars, nginx_client):
+    """Keycloak should let only the portal's origin read token responses from the browser."""
+    origin = origin.format(**env_vars)
+    response = nginx_client.post("/auth/realms/taram/protocol/openid-connect/token", headers={"Origin": origin}, data={
+        "grant_type": "authorization_code",
+        "client_id": "portal",
+        "code": "invalid",
+        "redirect_uri": f"{origin}/",
+    })
+    assert (response.headers.get("access-control-allow-origin") == origin) is allowed
+
+
+def test_nginx_leaves_keycloak_framing_to_keycloak(nginx_client):
+    """nginx should not forbid framing under /auth/, where Keycloak serves pages meant for other sites' iframes."""
+    response = nginx_client.get("/auth/realms/taram/protocol/openid-connect/3p-cookies/step1.html")
+    assert "x-frame-options" not in response.headers
