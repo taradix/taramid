@@ -143,6 +143,7 @@ services:
       SMTP_FROM: ${SMTP_FROM:-noreply@taram.ca}
       GRAFANA_URL: ${GRAFANA_URL}
       GRAFANA_CLIENT_SECRET: ${GRAFANA_CLIENT_SECRET}
+      PORTAL_URL: ${PORTAL_URL}
     restart: no
 
   nginx:
