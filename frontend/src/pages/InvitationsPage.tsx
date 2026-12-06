@@ -23,7 +23,7 @@ export function InvitationsPage() {
   }
 
   return (
-    <Grid gutter="lg">
+    <Grid gap="lg">
       <Grid.Col span={{ base: 12, md: 5 }}>
         <InvitationForm groups={groups} />
       </Grid.Col>
