@@ -2,7 +2,8 @@
 
 import uuid
 
-from hamcrest import assert_that, has_item, has_entries
+import httpx
+from hamcrest import assert_that, has_entries, has_item, starts_with
 from keycloak import KeycloakAdmin
 
 
@@ -33,3 +34,15 @@ def test_keycloak_login_uses_taram_theme(nginx_client):
         "code_challenge_method": "S256",
     })
     assert "/login/taram/css/taram.css" in response.text
+
+
+def test_keycloak_discovery_backchannel(env_vars, keycloak_service):
+    """Discovery fetched on the compose network should send logins to the public URL, and token requests to Keycloak."""
+    base_url = f"http://{keycloak_service.ip}:8080/auth"
+    metadata = httpx.get(f"{base_url}/realms/taram/.well-known/openid-configuration").json()
+
+    assert_that(metadata, has_entries(
+        authorization_endpoint=starts_with(f"https://{env_vars['SERVER_HOSTNAME']}/auth/"),
+        token_endpoint=starts_with(f"{base_url}/"),
+        userinfo_endpoint=starts_with(f"{base_url}/"),
+    ))
