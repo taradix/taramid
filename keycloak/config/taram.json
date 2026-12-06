@@ -172,7 +172,8 @@
         "$(env:MAIL_URL)/sso/callback"
       ],
       "attributes": {
-        "pkce.code.challenge.method": "S256"
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "$(env:MAIL_URL)/SOGo/"
       },
       "secret": "$(env:MAIL_CLIENT_SECRET)",
       "protocolMappers": [
