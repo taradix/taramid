@@ -1,11 +1,16 @@
-# Production overrides of compose.yml: the project, its bridge and nginx's
-# fixed address. The server's .env enables them for every docker compose
-# command, make deploy included:
+# Production overrides of compose.yml: the project, its bridge, nginx's
+# fixed address and Keycloak's trust in it. The server's .env enables them
+# for every docker compose command, make deploy included:
 #
 #   COMPOSE_FILE=compose.yml:compose.prod.yml
 name: taramid
 
 services:
+  keycloak:
+    environment:
+      # Only nginx may set the client address of brute-force detection and events.
+      KC_PROXY_TRUSTED_ADDRESSES: ${IPV4_NETWORK:-172.22.1}.240
+
   nginx:
     networks:
       default:
