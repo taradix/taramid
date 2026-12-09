@@ -3,7 +3,7 @@
 import uuid
 
 import httpx
-from hamcrest import assert_that, has_entries, has_item, starts_with
+from hamcrest import assert_that, has_entries, has_item, instance_of, starts_with
 from keycloak import KeycloakAdmin
 
 
@@ -45,4 +45,16 @@ def test_keycloak_discovery_backchannel(env_vars, keycloak_service):
         authorization_endpoint=starts_with(f"https://{env_vars['SERVER_HOSTNAME']}/auth/"),
         token_endpoint=starts_with(f"{base_url}/"),
         userinfo_endpoint=starts_with(f"{base_url}/"),
+    ))
+
+
+def test_keycloak_taramail_cli_device_authorization(env_vars, nginx_client):
+    """The taramail CLI should start a device login as a public client, without a secret."""
+    response = nginx_client.post("/auth/realms/taram/protocol/openid-connect/auth/device", data={
+        "client_id": "taramail-cli",
+    })
+    assert_that(response.json(), has_entries(
+        device_code=instance_of(str),
+        user_code=instance_of(str),
+        verification_uri_complete=starts_with(f"https://{env_vars['SERVER_HOSTNAME']}/auth/realms/taram/device"),
     ))
