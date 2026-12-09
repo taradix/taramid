@@ -78,6 +78,14 @@ def database_service(compose_server):
 
 
 @pytest.fixture(scope="session")
+def database_exporter_service(compose_server):
+    """Database-exporter service fixture."""
+    server = compose_server("Listening on")
+    with server.run("database-exporter") as service:
+        yield service
+
+
+@pytest.fixture(scope="session")
 def nginx_service(compose_server):
     """Nginx service fixture."""
     server = compose_server("start worker process")
