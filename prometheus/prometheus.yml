@@ -22,6 +22,10 @@ scrape_configs:
         replacement: taramid-blackbox-exporter:9115
 
   # The management port, under KC_HTTP_RELATIVE_PATH like the healthcheck.
+  - job_name: 'database'
+    static_configs:
+      - targets: ['taramid-database-exporter:9187']
+
   - job_name: 'keycloak'
     metrics_path: /auth/metrics
     static_configs:
