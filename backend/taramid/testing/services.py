@@ -39,6 +39,8 @@ def env_vars():
         "MAIL_CLIENT_SECRET": "test",
         "LISTS_URL": "https://lists.test.local",
         "LISTS_CLIENT_SECRET": "test",
+        "WIKI_URL": "https://wiki.test.local",
+        "WIKI_CLIENT_SECRET": "test",
         "CERT_SELF_SIGNED": "1",
     }
 

@@ -209,6 +209,23 @@
       "secret": "$(env:LISTS_CLIENT_SECRET)"
     },
     {
+      "clientId": "wiki",
+      "name": "Wiki",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "rootUrl": "$(env:WIKI_URL)",
+      "redirectUris": [
+        "$(env:WIKI_URL)/index.php/*"
+      ],
+      "attributes": {
+        "pkce.code.challenge.method": "S256"
+      },
+      "secret": "$(env:WIKI_CLIENT_SECRET)"
+    },
+    {
       "clientId": "taramail-cli",
       "name": "taramail CLI",
       "enabled": true,
