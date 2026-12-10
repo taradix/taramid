@@ -57,6 +57,22 @@ def test_nginx_keycloak_login_redirect(client_id, redirect_uri, status_code, env
     assert response.status_code == status_code
 
 
+@pytest.mark.parametrize("post_logout_redirect_uri, status_code", [
+    ("{LISTS_URL}/", 302),
+    ("{LISTS_URL}/elsewhere", 400),
+])
+def test_nginx_keycloak_lists_logout_redirect(post_logout_redirect_uri, status_code, env_vars, nginx_client):
+    """Keycloak should sign out of the lists only toward their post-logout redirect URI."""
+    post_logout_redirect_uri = post_logout_redirect_uri.format(**env_vars)
+    response = nginx_client.get("/auth/realms/taram/protocol/openid-connect/logout", params={
+        "client_id": "lists",
+        "post_logout_redirect_uri": post_logout_redirect_uri,
+    })
+    assert response.status_code == status_code
+    if status_code == 302:
+        assert response.headers["location"] == post_logout_redirect_uri
+
+
 @pytest.mark.parametrize("origin, allowed", [
     ("{PORTAL_URL}", True),
     ("https://elsewhere.test.local", False),

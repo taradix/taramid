@@ -203,8 +203,11 @@
       "redirectUris": [
         "$(env:LISTS_URL)/accounts/oidc/oidc/login/callback/"
       ],
+      "frontchannelLogout": true,
       "attributes": {
-        "pkce.code.challenge.method": "S256"
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "$(env:LISTS_URL)/",
+        "frontchannel.logout.url": "$(env:LISTS_URL)/accounts/sso/logout/"
       },
       "secret": "$(env:LISTS_CLIENT_SECRET)"
     },
