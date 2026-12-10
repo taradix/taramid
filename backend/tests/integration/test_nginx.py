@@ -41,6 +41,8 @@ def test_nginx_api_accepts_keycloak_token(env_vars, nginx_client):
     ("taramail-cli", "{MAIL_URL}/", 400),
     ("lists", "{LISTS_URL}/accounts/oidc/oidc/login/callback/", 200),
     ("lists", "{LISTS_URL}/elsewhere", 400),
+    ("wiki", "{WIKI_URL}/index.php/Sp%C3%A9cial:PluggableAuthLogin", 200),
+    ("wiki", "{WIKI_URL}/elsewhere", 400),
 ])
 def test_nginx_keycloak_login_redirect(client_id, redirect_uri, status_code, env_vars, nginx_client):
     """Keycloak should start a client's login only for its redirect URIs."""
