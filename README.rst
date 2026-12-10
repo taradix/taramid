@@ -1,9 +1,26 @@
-TaramID
-======
+TaraMid
+=======
 
-.. image:: https://github.com/taradix/taramid/workflows/test/badge.svg
-       :target: https://github.com/taradix/taramid/actions
-.. image:: https://github.com/taradix/taramid/workflows/deploy/badge.svg
-       :target: https://id.taram.ca
+.. image:: https://github.com/taradix/taramid/actions/workflows/test.yml/badge.svg
+   :target: https://github.com/taradix/taramid/actions/workflows/test.yml
+   :alt: Test
 
-Taram authentication and authorization.
+Identity and access management.
+
+Setup
+-----
+
+Copy ``.env.example`` to ``.env`` and fill in the values:
+
+.. code-block:: text
+
+    cp .env.example .env
+
+Issue the first certificate, as described in `taracert
+<https://github.com/taradix/taracert#first-certificate>`_.
+
+Deploy:
+
+.. code-block:: text
+
+    make deploy
