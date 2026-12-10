@@ -163,6 +163,8 @@ services:
       PORTAL_URL: ${PORTAL_URL}
       MAIL_URL: ${MAIL_URL}
       MAIL_CLIENT_SECRET: ${MAIL_CLIENT_SECRET}
+      LISTS_URL: ${LISTS_URL}
+      LISTS_CLIENT_SECRET: ${LISTS_CLIENT_SECRET}
     restart: no
 
   nginx:

@@ -37,6 +37,8 @@ def env_vars():
         "PORTAL_URL": "https://portal.test.local",
         "MAIL_URL": "https://mail.test.local",
         "MAIL_CLIENT_SECRET": "test",
+        "LISTS_URL": "https://lists.test.local",
+        "LISTS_CLIENT_SECRET": "test",
         "CERT_SELF_SIGNED": "1",
     }
 

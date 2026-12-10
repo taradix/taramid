@@ -192,6 +192,23 @@
       ]
     },
     {
+      "clientId": "lists",
+      "name": "Listes",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "rootUrl": "$(env:LISTS_URL)",
+      "redirectUris": [
+        "$(env:LISTS_URL)/accounts/oidc/oidc/login/callback/"
+      ],
+      "attributes": {
+        "pkce.code.challenge.method": "S256"
+      },
+      "secret": "$(env:LISTS_CLIENT_SECRET)"
+    },
+    {
       "clientId": "taramail-cli",
       "name": "taramail CLI",
       "enabled": true,
