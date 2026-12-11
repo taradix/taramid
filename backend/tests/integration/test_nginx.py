@@ -1,7 +1,7 @@
 """Integration tests for the nginx service."""
 
 import pytest
-from hamcrest import assert_that, has_entries
+from hamcrest import assert_that, contains_string, has_entries, has_key, is_not
 
 
 def test_nginx_proxies_keycloak(env_vars, nginx_client):
@@ -93,3 +93,35 @@ def test_nginx_leaves_keycloak_framing_to_keycloak(nginx_client):
     """nginx should not forbid framing under /auth/, where Keycloak serves pages meant for other sites' iframes."""
     response = nginx_client.get("/auth/realms/taram/protocol/openid-connect/3p-cookies/step1.html")
     assert "x-frame-options" not in response.headers
+
+
+def test_nginx_sets_hsts_with_preload(nginx_client):
+    """The nginx service should send a preload-eligible HSTS header."""
+    response = nginx_client.get("/")
+
+    assert_that(response.headers, has_entries({
+        "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+    }))
+
+
+def test_nginx_sets_csp_on_the_app(nginx_client):
+    """The nginx service should send a Content-Security-Policy on the frontend."""
+    response = nginx_client.get("/")
+
+    assert_that(response.headers, has_entries({
+        "content-security-policy": contains_string("default-src 'self'"),
+    }))
+
+
+def test_nginx_omits_csp_outside_the_app(nginx_client):
+    """The app CSP should not leak onto proxied services such as Keycloak and the API."""
+    response = nginx_client.get("/api/groups")
+
+    assert_that(response.headers, is_not(has_key("content-security-policy")))
+
+
+def test_nginx_omits_deprecated_xss_protection(nginx_client):
+    """The nginx service should not send the deprecated X-XSS-Protection header."""
+    response = nginx_client.get("/")
+
+    assert_that(response.headers, is_not(has_key("x-xss-protection")))
