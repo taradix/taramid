@@ -42,6 +42,7 @@ def env_vars():
         "WIKI_URL": "https://wiki.test.local",
         "WIKI_CLIENT_SECRET": "test",
         "CERT_SELF_SIGNED": "1",
+        "CERT_RELOAD_INTERVAL": "1",
     }
 
 
@@ -86,6 +87,14 @@ def database_exporter_service(compose_server):
     """Database-exporter service fixture."""
     server = compose_server("Listening on")
     with server.run("database-exporter") as service:
+        yield service
+
+
+@pytest.fixture(scope="session")
+def certbot_service(compose_server):
+    """Certbot service fixture, with a self-signed dev cert."""
+    server = compose_server("Ready")
+    with server.run("certbot") as service:
         yield service
 
 
