@@ -42,6 +42,7 @@ def env_vars():
         "WIKI_URL": "https://wiki.test.local",
         "WIKI_CLIENT_SECRET": "test",
         "CERT_SELF_SIGNED": "1",
+        "CERT_RELOAD_INTERVAL": "1",
     }
 
 
