@@ -1490,7 +1490,13 @@ dependencies = [
 
 [package.optional-dependencies]
 check = [
+    { name = "coverage" },
     { name = "deptry" },
+    { name = "httpx" },
+    { name = "pyhamcrest" },
+    { name = "pytest" },
+    { name = "pytest-unique" },
+    { name = "pytest-xdocker" },
     { name = "ruff" },
 ]
 test = [
@@ -1520,6 +1526,7 @@ requires-dist = [
     { name = "python-keycloak", specifier = ">=7.1.1,<7.2.0" },
     { name = "ruff", marker = "extra == 'check'", specifier = ">=0.15.0,<1.0.0" },
     { name = "sqlalchemy", specifier = ">=2.0.37,<3.0.0" },
+    { name = "taramid", extras = ["test"], marker = "extra == 'check'" },
     { name = "uvicorn", extras = ["standard"], specifier = ">=0.34.0,<1.0.0" },
 ]
 provides-extras = ["test", "check"]
