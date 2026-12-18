@@ -1,11 +1,25 @@
 # Production overrides of compose.yml: the project, its bridge, nginx's
-# fixed address and Keycloak's trust in it. The server's .env enables them
-# for every docker compose command, make deploy included:
+# fixed address and Keycloak's trust in it, and borgmatic's tararchive
+# repositories. The server's .env enables them for every docker compose
+# command, make deploy included:
 #
 #   COMPOSE_FILE=compose.yml:compose.prod.yml
 name: taramid
 
 services:
+  borgmatic:
+    extends: borgmatic-init
+
+  borgmatic-init:
+    volumes:
+      - ./borgmatic/local.yaml:/etc/borgmatic.d/local.yaml:ro
+      - ./borgmatic/offsite.yaml:/etc/borgmatic.d/offsite.yaml:ro
+      - /srv/tararchive/borgmatic/ssh:/root/.ssh:ro
+    environment:
+      BORG_PASSPHRASE: ${BORG_PASSPHRASE:?}
+      BORGMATIC_REPOSITORY_LOCAL: ${BORGMATIC_REPOSITORY_LOCAL:?}
+      BORGMATIC_REPOSITORY_OFFSITE: ${BORGMATIC_REPOSITORY_OFFSITE:?}
+
   keycloak:
     environment:
       # Only nginx may set the client address of brute-force detection and events.
