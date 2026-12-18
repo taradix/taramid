@@ -1,0 +1,26 @@
+repositories:
+  - path: /repository
+    label: volume
+
+# As the Postgres server's superuser, so restore can recreate the objects of
+# every owner.
+postgresql_databases:
+  - name: ${KEYCLOAK_DB_NAME}
+    hostname: taramid-database
+    username: ${KEYCLOAK_DB_USER}
+    password: ${KEYCLOAK_DB_PASSWORD}
+  - name: ${POSTGRES_DB}
+    hostname: taramid-database
+    username: ${KEYCLOAK_DB_USER}
+    password: ${KEYCLOAK_DB_PASSWORD}
+
+archive_name_format: "{now:%Y-%m-%dT%H:%M:%S.%f}"
+keep_daily: 7
+keep_weekly: 4
+keep_monthly: 6
+
+checks:
+  - name: repository
+    frequency: 1 month
+  - name: archives
+    frequency: 1 month

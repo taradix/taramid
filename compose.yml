@@ -11,6 +11,8 @@ services:
     image: ghcr.io/taradix/taramid-backend:${IMAGE_TAG:-dev}
     build: backend
     depends_on:
+      borgmatic-init:
+        condition: service_completed_successfully
       database:
         condition: service_healthy
       keycloak-config:
@@ -50,6 +52,44 @@ services:
         aliases:
           - taramid-blackbox-exporter
     restart: always
+
+  borgmatic:
+    environment:
+      CRON: 0 1 * * *
+      CRON_COMMAND: borgmatic-start repo-create --encryption repokey-blake2 --make-parent-dirs 2>&1; borgmatic-start --stats -v 0 2>&1
+    entrypoint: [ /init ]
+    restart: always
+    extends: borgmatic-init
+
+  borgmatic-init:
+    image: ghcr.io/taradix/taramid-borgmatic:${IMAGE_TAG:-dev}
+    build: borgmatic
+    depends_on:
+      database:
+        condition: service_healthy
+    volumes:
+      - ./borgmatic:/etc/borgmatic:ro
+      - borgmatic-repository:/repository
+      - borgmatic-borg-config:/root/.config/borg
+      - borgmatic-borg-cache:/root/.cache/borg
+      - borgmatic-state:/root/.local/state/borgmatic
+    environment:
+      BORG_PASSPHRASE: ${BORG_PASSPHRASE}
+      KEYCLOAK_DB_NAME: ${KEYCLOAK_DB_NAME}
+      KEYCLOAK_DB_USER: ${KEYCLOAK_DB_USER}
+      KEYCLOAK_DB_PASSWORD: ${KEYCLOAK_DB_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    entrypoint:
+      - sh
+      - -ec
+      - |
+        if [ -z "$$BORG_PASSPHRASE" ]; then
+          echo "BORG_PASSPHRASE is empty, so no repository is created" >&2
+          exit 1
+        fi
+        borgmatic --config /etc/borgmatic/config.yaml repo-create --encryption repokey-blake2
+        borgmatic --config /etc/borgmatic/config.yaml create
+    restart: "no"
 
   database:
     image: postgres:19-alpine
@@ -105,6 +145,8 @@ services:
   keycloak:
     image: quay.io/keycloak/keycloak:26.8.3
     depends_on:
+      borgmatic-init:
+        condition: service_completed_successfully
       database:
         condition: service_healthy
     volumes:
@@ -232,5 +274,9 @@ networks:
         - subnet: ${IPV4_NETWORK:-172.22.1}.0/24
 
 volumes:
+  borgmatic-borg-cache:
+  borgmatic-borg-config:
+  borgmatic-repository:
+  borgmatic-state:
   keycloak-database-data:
   prometheus-data:
