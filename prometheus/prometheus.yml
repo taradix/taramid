@@ -30,6 +30,12 @@ scrape_configs:
     metrics_path: /auth/metrics
     static_configs:
       - targets: ['taramid-keycloak:9000']
+    metric_relabel_configs:
+      - source_labels: [cluster]
+        regex: '(.+)'
+        target_label: infinispan_cluster
+      - regex: cluster
+        action: labeldrop
 
   - job_name: 'nginx'
     static_configs:
