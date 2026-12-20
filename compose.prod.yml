@@ -1,4 +1,4 @@
-# Production overrides of compose.yml: the project, its bridge, nginx's
+# Production overrides of compose.yml: the project, its bridge and subnet, nginx's
 # fixed address and Keycloak's trust in it, and borgmatic's tararchive
 # repositories. The server's .env enables them for every docker compose
 # command, make deploy included:
@@ -34,3 +34,7 @@ networks:
   default:
     driver_opts:
       com.docker.network.bridge.name: br-taramid
+    ipam:
+      driver: default
+      config:
+        - subnet: ${IPV4_NETWORK:-172.22.1}.0/24
