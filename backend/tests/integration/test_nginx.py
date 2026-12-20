@@ -17,6 +17,12 @@ def test_nginx_proxies_keycloak(env_vars, nginx_client):
     ))
 
 
+def test_nginx_proxies_health(nginx_client):
+    """The nginx service should proxy /health to the API."""
+    response = nginx_client.get("/health")
+    assert_that(response.json(), has_entries(status="healthy"))
+
+
 def test_nginx_denies_keycloak_admin_from_docker_gateway(nginx_client):
     """Clients that appear as the Docker bridge gateway should not reach the Keycloak admin."""
     response = nginx_client.get("/auth/admin/", headers={"X-Forwarded-For": "192.168.1.10"})
