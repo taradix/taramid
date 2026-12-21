@@ -42,9 +42,3 @@ To restore both databases, run this, then restart keycloak and the api:
 .. code-block:: text
 
     docker compose exec borgmatic borgmatic restore --archive latest
-
-
-Contributing
-------------
-
-See `how to contribute <https://github.com/taradix/.github/blob/main/docs/CONTRIBUTING.md>`_.
