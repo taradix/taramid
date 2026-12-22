@@ -32,7 +32,7 @@ services:
       sh -c "alembic upgrade head && exec uvicorn --host=0.0.0.0 --port=80 taramid.api:app --log-config=/app/log-config.yaml"
     restart: always
     healthcheck:
-      test: [ "CMD", "python", "-c", "import socket; import sys; s=socket.socket(); s.settimeout(1); sys.exit(s.connect_ex(('localhost',80))>0)" ]
+      test: [ "CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1/health', timeout=2).status==200 else 1)" ]
       start_period: 10s
       interval: 10s
       timeout: 5s
