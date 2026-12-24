@@ -17,8 +17,8 @@ def get_server_url(env=os.environ) -> str:
 def get_keycloak_admin() -> KeycloakAdmin:
     return KeycloakAdmin(
         server_url=get_server_url(),
-        realm_name=os.getenv("KEYCLOAK_REALM"),
-        client_id=os.getenv("KEYCLOAK_CLIENT_ID"),
+        realm_name=os.environ["KEYCLOAK_REALM"],
+        client_id=os.environ["KEYCLOAK_CLIENT_ID"],
         client_secret_key=os.getenv("KEYCLOAK_CLIENT_SECRET"),
         verify=True,
     )
@@ -27,8 +27,8 @@ def get_keycloak_admin() -> KeycloakAdmin:
 def get_keycloak_openid() -> KeycloakOpenID:
     return KeycloakOpenID(
         server_url=get_server_url(),
-        client_id=os.getenv("KEYCLOAK_CLIENT_ID"),
-        realm_name=os.getenv("KEYCLOAK_REALM"),
+        client_id=os.environ["KEYCLOAK_CLIENT_ID"],
+        realm_name=os.environ["KEYCLOAK_REALM"],
         client_secret_key=os.getenv("KEYCLOAK_CLIENT_SECRET"),
         verify=True,
     )
