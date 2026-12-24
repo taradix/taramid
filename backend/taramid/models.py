@@ -12,8 +12,8 @@ from sqlalchemy import (
     inspect,
 )
 from sqlalchemy.orm import (
+    DeclarativeBase,
     Mapped,
-    declarative_base,
     mapped_column,
 )
 from sqlalchemy.sql import func
@@ -29,7 +29,9 @@ class ReprMixin:
         ]
         return f"<{self.__class__.__name__}({', '.join(attrs)})>"
 
-SQLModel = declarative_base(cls=ReprMixin)
+
+class SQLModel(ReprMixin, DeclarativeBase):
+    pass
 
 
 class TimestampMixin:
