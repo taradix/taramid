@@ -56,19 +56,17 @@ services:
   borgmatic:
     environment:
       CRON: 0 ${BORGMATIC_HOUR:-1} * * *
-      CRON_COMMAND: borgmatic-start repo-create --encryption repokey-blake2 --make-parent-dirs 2>&1; borgmatic-start --stats -v 0 2>&1
     entrypoint: [ /init ]
     restart: always
     extends: borgmatic-init
 
   borgmatic-init:
-    image: ghcr.io/taradix/taramid-borgmatic:${IMAGE_TAG:-dev}
-    build: borgmatic
+    image: ghcr.io/taradix/borgmatic:main@sha256:7fc76867dcfc50474c1f8780e010a7e453f0ce648ba7e697d9379ef6ad4c001d
     depends_on:
       database:
         condition: service_healthy
     volumes:
-      - ./borgmatic:/etc/borgmatic:ro
+      - ./borgmatic/config.yaml:/etc/borgmatic/config.yaml:ro
       - borgmatic-repository:/repository
       - borgmatic-borg-config:/root/.config/borg
       - borgmatic-borg-cache:/root/.cache/borg
@@ -80,16 +78,7 @@ services:
       KEYCLOAK_DB_PASSWORD: ${KEYCLOAK_DB_PASSWORD}
       POSTGRES_DB: ${POSTGRES_DB}
       TZ: ${TZ:-UTC}
-    entrypoint:
-      - sh
-      - -ec
-      - |
-        if [ -z "$$BORG_PASSPHRASE" ]; then
-          echo "BORG_PASSPHRASE is empty, so no repository is created" >&2
-          exit 1
-        fi
-        borgmatic --config /etc/borgmatic/config.yaml repo-create --encryption repokey-blake2
-        borgmatic --config /etc/borgmatic/config.yaml create
+    entrypoint: [ borgmatic-init ]
     restart: "no"
 
   database:
