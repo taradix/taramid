@@ -10,12 +10,13 @@ from pytest_xdocker.docker import docker
 
 
 @pytest.fixture(scope="session")
-def env_vars():
+def env_vars(compose_project_name):
     """Environment variables for the services.
 
     Static because they are persisted in volumes, e.g. keycloak-database-data.
     """
     return {
+        "COMPOSE_PROJECT_NAME": compose_project_name,
         "BORG_PASSPHRASE": "test",
         "SERVER_HOSTNAME": "test.local",
         "KEYCLOAK_DB_NAME": "keycloak",
