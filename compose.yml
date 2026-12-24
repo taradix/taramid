@@ -144,7 +144,7 @@ services:
     restart: always
 
   keycloak:
-    image: quay.io/keycloak/keycloak:26.8.3
+    image: quay.io/keycloak/keycloak:26.8.4
     depends_on:
       borgmatic-init:
         condition: service_completed_successfully
