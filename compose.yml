@@ -131,6 +131,11 @@ services:
         aliases:
           - taramid-frontend
     restart: always
+    healthcheck:
+      test: [ "CMD", "wget", "--spider", "-q", "http://127.0.0.1/" ]
+      start_period: 10s
+      interval: 10s
+      timeout: 5s
 
   keycloak:
     image: quay.io/keycloak/keycloak:26.8.4
@@ -225,6 +230,11 @@ services:
         aliases:
           - taramid-nginx
     restart: always
+    healthcheck:
+      test: [ "CMD", "wget", "--spider", "-q", "http://127.0.0.1:8080/nginx_status" ]
+      start_period: 10s
+      interval: 10s
+      timeout: 5s
 
   nginx-exporter:
     image: nginx/nginx-prometheus-exporter:1.5.5
