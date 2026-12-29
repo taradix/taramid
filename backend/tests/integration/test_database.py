@@ -7,16 +7,16 @@ from pytest_xdocker.docker import docker
 from pytest_xdocker.retry import retry
 
 
-def test_database_version(env_vars, database_service):
+def test_database_version(compose_env, database_service):
     """The database service should accept connections as POSTGRES_USER."""
     command = (
         docker.exec_(database_service.name)
-        .with_env("PGPASSWORD", env_vars["POSTGRES_PASSWORD"])
+        .with_env("PGPASSWORD", compose_env["POSTGRES_PASSWORD"])
         .with_command(
             "psql",
             f"--host={database_service.ip}",
-            f"--username={env_vars['POSTGRES_USER']}",
-            f"--dbname={env_vars['POSTGRES_DB']}",
+            f"--username={compose_env['POSTGRES_USER']}",
+            f"--dbname={compose_env['POSTGRES_DB']}",
             "--command=SELECT VERSION();",
         )
     )
@@ -24,7 +24,7 @@ def test_database_version(env_vars, database_service):
     assert "PostgreSQL" in result
 
 
-def test_database_rejects_bad_credentials(env_vars, database_service):
+def test_database_rejects_bad_credentials(compose_env, database_service):
     """The database service should reject connections with the wrong password."""
     command = (
         docker.exec_(database_service.name)
@@ -32,8 +32,8 @@ def test_database_rejects_bad_credentials(env_vars, database_service):
         .with_command(
             "psql",
             f"--host={database_service.ip}",
-            f"--username={env_vars['POSTGRES_USER']}",
-            f"--dbname={env_vars['POSTGRES_DB']}",
+            f"--username={compose_env['POSTGRES_USER']}",
+            f"--dbname={compose_env['POSTGRES_DB']}",
             "--command=SELECT 1;",
         )
     )

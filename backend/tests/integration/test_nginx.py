@@ -9,11 +9,11 @@ from pytest_xdocker.docker import docker
 from pytest_xdocker.retry import retry
 
 
-def test_nginx_proxies_keycloak(env_vars, nginx_client):
+def test_nginx_proxies_keycloak(compose_env, nginx_client):
     """The nginx service should proxy Keycloak under /auth, which advertises its public issuer."""
     response = nginx_client.get("/auth/realms/taram/.well-known/openid-configuration")
     assert_that(response.json(), has_entries(
-        issuer=f"https://{env_vars['SERVER_HOSTNAME']}/auth/realms/taram",
+        issuer=f"https://{compose_env['SERVER_HOSTNAME']}/auth/realms/taram",
     ))
 
 
@@ -29,12 +29,12 @@ def test_nginx_denies_keycloak_admin_from_docker_gateway(nginx_client):
     assert response.status_code == 403
 
 
-def test_nginx_api_accepts_keycloak_token(env_vars, nginx_client):
+def test_nginx_api_accepts_keycloak_token(compose_env, nginx_client):
     """The API should accept an access token that Keycloak issues for the taramid client."""
     token = nginx_client.post("/auth/realms/taram/protocol/openid-connect/token", data={
         "grant_type": "client_credentials",
-        "client_id": env_vars["KEYCLOAK_CLIENT_ID"],
-        "client_secret": env_vars["KEYCLOAK_CLIENT_SECRET"],
+        "client_id": compose_env["KEYCLOAK_CLIENT_ID"],
+        "client_secret": compose_env["KEYCLOAK_CLIENT_SECRET"],
     }).json()["access_token"]
     response = nginx_client.get("/api/groups", headers={"Authorization": f"Bearer {token}"})
     assert response.status_code == 200
@@ -55,13 +55,13 @@ def test_nginx_api_accepts_keycloak_token(env_vars, nginx_client):
     ("wiki", "{WIKI_URL}/index.php/Sp%C3%A9cial:PluggableAuthLogin", 200),
     ("wiki", "{WIKI_URL}/elsewhere", 400),
 ])
-def test_nginx_keycloak_login_redirect(client_id, redirect_uri, status_code, env_vars, nginx_client):
+def test_nginx_keycloak_login_redirect(client_id, redirect_uri, status_code, compose_env, nginx_client):
     """Keycloak should start a client's login only for its redirect URIs."""
     response = nginx_client.get("/auth/realms/taram/protocol/openid-connect/auth", params={
         "client_id": client_id,
         "response_type": "code",
         "scope": "openid",
-        "redirect_uri": redirect_uri.format(**env_vars),
+        "redirect_uri": redirect_uri.format(**compose_env),
         "code_challenge": "a" * 43,
         "code_challenge_method": "S256",
     })
@@ -72,9 +72,9 @@ def test_nginx_keycloak_login_redirect(client_id, redirect_uri, status_code, env
     ("{LISTS_URL}/", 302),
     ("{LISTS_URL}/elsewhere", 400),
 ])
-def test_nginx_keycloak_lists_logout_redirect(post_logout_redirect_uri, status_code, env_vars, nginx_client):
+def test_nginx_keycloak_lists_logout_redirect(post_logout_redirect_uri, status_code, compose_env, nginx_client):
     """Keycloak should sign out of the lists only toward their post-logout redirect URI."""
-    post_logout_redirect_uri = post_logout_redirect_uri.format(**env_vars)
+    post_logout_redirect_uri = post_logout_redirect_uri.format(**compose_env)
     response = nginx_client.get("/auth/realms/taram/protocol/openid-connect/logout", params={
         "client_id": "lists",
         "post_logout_redirect_uri": post_logout_redirect_uri,
@@ -88,9 +88,9 @@ def test_nginx_keycloak_lists_logout_redirect(post_logout_redirect_uri, status_c
     ("{PORTAL_URL}", True),
     ("https://elsewhere.test.local", False),
 ])
-def test_nginx_keycloak_portal_token_cors(origin, allowed, env_vars, nginx_client):
+def test_nginx_keycloak_portal_token_cors(origin, allowed, compose_env, nginx_client):
     """Keycloak should let only the portal's origin read token responses from the browser."""
-    origin = origin.format(**env_vars)
+    origin = origin.format(**compose_env)
     response = nginx_client.post("/auth/realms/taram/protocol/openid-connect/token", headers={"Origin": origin}, data={
         "grant_type": "authorization_code",
         "client_id": "portal",
