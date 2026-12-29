@@ -11,16 +11,16 @@ def borgmatic(service, *args):
     return docker.exec_(service.name).with_command("borgmatic", *args).execute()
 
 
-def psql(service, env_vars, sql):
+def psql(service, compose_env, sql):
     """Run SQL on the taramid database from the service, as the server's superuser."""
     return (
         docker.exec_(service.name)
-        .with_env("PGPASSWORD", env_vars["KEYCLOAK_DB_PASSWORD"])
+        .with_env("PGPASSWORD", compose_env["KEYCLOAK_DB_PASSWORD"])
         .with_command(
             "psql",
             "--host=taramid-database",
-            f"--username={env_vars['KEYCLOAK_DB_USER']}",
-            f"--dbname={env_vars['POSTGRES_DB']}",
+            f"--username={compose_env['KEYCLOAK_DB_USER']}",
+            f"--dbname={compose_env['POSTGRES_DB']}",
             "--tuples-only",
             "--no-align",
             "--set=ON_ERROR_STOP=1",
@@ -30,20 +30,20 @@ def psql(service, env_vars, sql):
     )
 
 
-def test_borgmatic_restore_database(borgmatic_service, env_vars):
+def test_borgmatic_restore_database(borgmatic_service, compose_env):
     """Restoring the latest archive should bring back a deleted row."""
     psql(
         borgmatic_service,
-        env_vars,
+        compose_env,
         "DROP TABLE IF EXISTS borgmatic_test; CREATE TABLE borgmatic_test AS SELECT md5(random()::text) AS value",
     )
-    value = psql(borgmatic_service, env_vars, "SELECT value FROM borgmatic_test").strip()
+    value = psql(borgmatic_service, compose_env, "SELECT value FROM borgmatic_test").strip()
     borgmatic(borgmatic_service, "create")
-    psql(borgmatic_service, env_vars, "DELETE FROM borgmatic_test")
+    psql(borgmatic_service, compose_env, "DELETE FROM borgmatic_test")
 
     borgmatic(borgmatic_service, "restore", "--archive", "latest")
 
-    assert psql(borgmatic_service, env_vars, "SELECT value FROM borgmatic_test").strip() == value
+    assert psql(borgmatic_service, compose_env, "SELECT value FROM borgmatic_test").strip() == value
 
 
 @pytest.fixture(scope="module")
