@@ -21,7 +21,7 @@ jobs:
           node-version-file: .nvmrc
 
       - name: Set up Python environment
-        uses: taradix/.github/actions/setup-uv-env@84f071b1c6035bbf2b0e952fa9cd57401d1bb829 # v5
+        uses: taradix/.github/actions/setup-uv-env@5aa137b74ed1552306f4f341c76b385ef435f050 # v5
         with:
           extras: check
           working-directory: backend
@@ -46,10 +46,10 @@ jobs:
           submodules: true
 
       - name: Build images
-        uses: taradix/.github/actions/build-images@84f071b1c6035bbf2b0e952fa9cd57401d1bb829 # v5
+        uses: taradix/.github/actions/build-images@5aa137b74ed1552306f4f341c76b385ef435f050 # v5
 
       - name: Set up Python environment
-        uses: taradix/.github/actions/setup-uv-env@84f071b1c6035bbf2b0e952fa9cd57401d1bb829 # v5
+        uses: taradix/.github/actions/setup-uv-env@5aa137b74ed1552306f4f341c76b385ef435f050 # v5
         with:
           extras: test
           working-directory: backend
@@ -64,7 +64,7 @@ jobs:
 
       - name: Push images
         if: github.event_name == 'push'
-        uses: taradix/.github/actions/push-images@84f071b1c6035bbf2b0e952fa9cd57401d1bb829 # v5
+        uses: taradix/.github/actions/push-images@5aa137b74ed1552306f4f341c76b385ef435f050 # v5
 
       - name: Upload HTML report on failure
         uses: actions/upload-artifact@v7
@@ -104,7 +104,7 @@ jobs:
     permissions:
       contents: read
       packages: write
-    uses: taradix/.github/.github/workflows/promote-images.yml@84f071b1c6035bbf2b0e952fa9cd57401d1bb829 # v5
+    uses: taradix/.github/.github/workflows/promote-images.yml@5aa137b74ed1552306f4f341c76b385ef435f050 # v5
     with:
       from: ${{ github.sha }}-candidate
 
