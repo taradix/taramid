@@ -61,7 +61,7 @@ services:
     extends: borgmatic-init
 
   borgmatic-init:
-    image: ghcr.io/taradix/borgmatic:main@sha256:dbaf5d16461da615df2ef1a3850e984b0ac9a573816cdd750819c6fb6981f106
+    image: ghcr.io/taradix/borgmatic:main@sha256:8dc7f1f80a77e92aa8fe0c17665d084bf153bd381d03ed9319d547b38fa9c274
     depends_on:
       database:
         condition: service_healthy
